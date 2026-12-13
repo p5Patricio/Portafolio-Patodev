@@ -1,8 +1,9 @@
 import { StrictMode } from 'react'
 import { StaticRouter } from 'react-router-dom'
-import { MotionConfig } from 'framer-motion'
 import App from './App.tsx'
+import MotionProvider from './components/MotionProvider'
 import { LanguageProvider } from './context/LanguageContext'
+import { ThemeProvider } from './context/ThemeContext'
 
 /**
  * Server render entry point, used only by scripts/prerender.mjs (via the
@@ -14,11 +15,13 @@ export function render(url: string) {
   return (
     <StrictMode>
       <StaticRouter location={url}>
-        <LanguageProvider>
-          <MotionConfig reducedMotion="user">
-            <App />
-          </MotionConfig>
-        </LanguageProvider>
+        <ThemeProvider>
+          <LanguageProvider>
+            <MotionProvider>
+              <App />
+            </MotionProvider>
+          </LanguageProvider>
+        </ThemeProvider>
       </StaticRouter>
     </StrictMode>
   )

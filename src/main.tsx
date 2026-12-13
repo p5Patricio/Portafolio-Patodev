@@ -1,20 +1,23 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { MotionConfig } from 'framer-motion'
 import App from './App.tsx'
+import MotionProvider from './components/MotionProvider'
 import { LanguageProvider } from './context/LanguageContext'
+import { ThemeProvider } from './context/ThemeContext'
 
 const rootElement = document.getElementById('root')!
 
 const app = (
   <StrictMode>
     <BrowserRouter>
-      <LanguageProvider>
-        <MotionConfig reducedMotion="user">
-          <App />
-        </MotionConfig>
-      </LanguageProvider>
+      <ThemeProvider>
+        <LanguageProvider>
+          <MotionProvider>
+            <App />
+          </MotionProvider>
+        </LanguageProvider>
+      </ThemeProvider>
     </BrowserRouter>
   </StrictMode>
 )

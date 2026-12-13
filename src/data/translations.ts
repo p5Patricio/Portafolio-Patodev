@@ -24,6 +24,15 @@ type Dict = {
     title: string
     subtitle: string
   }
+  theme: {
+    switchToLight: string
+    switchToDark: string
+  }
+  likeButton: {
+    label: string
+    question: string
+    thanks: string
+  }
   hero: {
     availability: string
     positioning: { prefix: string; highlight: string; suffix: string }
@@ -92,6 +101,7 @@ type Dict = {
     copy: string
     copied: string
     backToTop: string
+    circularText: string
     info: {
       email: InfoItem
       location: InfoItem
@@ -130,6 +140,15 @@ export const translations: Record<Lang, Dict> = {
     brand: {
       title:    'PORTAFOLIO',
       subtitle: 'patodev · Ingeniero de Software',
+    },
+    theme: {
+      switchToLight: 'Cambiar a tema claro',
+      switchToDark:  'Cambiar a tema oscuro',
+    },
+    likeButton: {
+      label: 'Me gusta',
+      question: '¿Te gusta el portafolio?',
+      thanks: '¡Gracias!',
     },
     hero: {
       availability: 'Disponible para nuevos proyectos · Guanajuato, MX · Remoto',
@@ -179,22 +198,22 @@ export const translations: Record<Lang, Dict> = {
       title: 'Experiencia',
       stamp: '経験',
       intro:
-        'Este es mi gran inicio. Mi carrera universitaria y mis prácticas profesionales fueron años de esfuerzo dedicado que me enseñaron el valor del compromiso y el aprendizaje constante. Hoy doy este primer paso con confianza, sabiendo que esto es solo el comienzo de un camino lleno de crecimiento y proyectos por construir.',
+        'Ingeniero en Sistemas Computacionales con experiencia en la industria automotriz.',
       placeholderImage: 'Imagen pendiente',
       items: [
         {
           period: '2021 — 2025',
-          title: 'Graduación Universitaria',
+          title: 'Ingeniería en Sistemas Computacionales',
           institution: 'Universidad de Guanajuato',
           description:
-            'Formación en ingeniería en sistemas computacionales con énfasis en desarrollo web, algoritmos, estructuras de datos y arquitectura de sistemas. Participación en proyectos académicos de machine learning y visión por computadora.',
+            'Desarrollo web, algoritmos, estructuras de datos y arquitectura de sistemas. Proyectos de machine learning y visión por computadora.',
         },
         {
           period: '2025 — 2026',
-          title: 'Prácticas Profesionales',
+          title: 'Desarrollador de software · Prácticas',
           institution: 'Mazda Motor Manufacturing',
           description:
-            'Desarrollo de un sistema de gestión de documentos para el área de IT que agilizó significativamente los procesos internos. Colaboración en equipo multidisciplinario y aplicación de metodologías ágiles en un entorno industrial.',
+            'Construí un sistema de gestión de documentos para el área de IT que agilizó sus procesos internos. Trabajé con metodologías ágiles en un equipo multidisciplinario.',
         },
       ],
     },
@@ -248,6 +267,7 @@ export const translations: Record<Lang, Dict> = {
       copy: 'Copiar',
       copied: '¡Copiado!',
       backToTop: 'Volver arriba',
+      circularText: 'PATO DEV*INGENIERO DE SOFTWARE*',
       info: {
         email:    { label: 'EMAIL',     value: 'patricio16garcia@gmail.com',     href: 'mailto:patricio16garcia@gmail.com' },
         location: { label: 'UBICACIÓN', value: 'Guanajuato, México' },
@@ -284,6 +304,15 @@ export const translations: Record<Lang, Dict> = {
     brand: {
       title:    'PORTFOLIO',
       subtitle: 'patodev · Software Engineer',
+    },
+    theme: {
+      switchToLight: 'Switch to light theme',
+      switchToDark:  'Switch to dark theme',
+    },
+    likeButton: {
+      label: 'Like',
+      question: 'Do you like the portfolio?',
+      thanks: 'Thanks!',
     },
     hero: {
       availability: 'Available for new projects · Guanajuato, MX · Remote',
@@ -333,22 +362,22 @@ export const translations: Record<Lang, Dict> = {
       title: 'Experience',
       stamp: '経験',
       intro:
-        'This is my great beginning. My university studies and professional internship were years of dedicated effort that taught me the value of commitment and continuous learning. Today I take this first step with confidence, knowing this is only the beginning of a path full of growth and projects yet to build.',
+        'Computer Systems Engineer with experience in the automotive industry.',
       placeholderImage: 'Image pending',
       items: [
         {
           period: '2021 — 2025',
-          title: 'University Graduation',
+          title: 'B.S. in Computer Systems Engineering',
           institution: 'Universidad de Guanajuato',
           description:
-            'Computer Systems Engineering education with emphasis on web development, algorithms, data structures, and systems architecture. Participation in academic projects involving machine learning and computer vision.',
+            'Web development, algorithms, data structures, and systems architecture. Machine learning and computer vision projects.',
         },
         {
           period: '2025 — 2026',
-          title: 'Internship',
+          title: 'Software Developer · Intern',
           institution: 'Mazda Motor Manufacturing',
           description:
-            'Development of a document management system for the IT department that significantly streamlined internal processes. Collaboration within a multidisciplinary team and application of agile methodologies in an industrial environment.',
+            'Built a document management system for the IT department that streamlined its internal processes. Worked with agile methodologies in a multidisciplinary team.',
         },
       ],
     },
@@ -402,6 +431,7 @@ export const translations: Record<Lang, Dict> = {
       copy: 'Copy',
       copied: 'Copied!',
       backToTop: 'Back to top',
+      circularText: 'PATO DEV*SOFTWARE ENGINEER*',
       info: {
         email:    { label: 'EMAIL',    value: 'patricio16garcia@gmail.com',     href: 'mailto:patricio16garcia@gmail.com' },
         location: { label: 'LOCATION', value: 'Guanajuato, Mexico' },

@@ -1,12 +1,18 @@
 import './index.css'
+import { useEffect, useLayoutEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
+import ClickSpark from './components/ClickSpark'
+import LikeButton from './components/LikeButton'
 import Header from './components/Header'
 import HomePage from './pages/HomePage'
 import GaleriaPage from './pages/GaleriaPage'
 import SEO from './components/SEO'
 import { routeSeo } from './data/seo'
+import { THEME_COLORS, useTheme } from './context/ThemeContext'
+import { notifyRouteCommitted } from './lib/viewTransition'
+import { startSmoothScroll } from './lib/smoothScroll'
 
 // GaleriaPage is imported eagerly (not React.lazy + Suspense) on purpose.
 // react-dom's server renderer emits *any* <Suspense> boundary's content
@@ -28,8 +34,19 @@ import { routeSeo } from './data/seo'
 // lazy chunk on the client.
 
 function App() {
-  const { pathname } = useLocation()
-  const isHome = pathname === '/'
+  const location = useLocation()
+  const isHome = location.pathname === '/'
+  const { theme } = useTheme()
+
+  // Every route commit releases a pending route view transition (see
+  // src/lib/viewTransition.ts) so the browser captures the new page. A layout
+  // effect: App's runs after every child's, with the new route's DOM in place.
+  useLayoutEffect(() => {
+    notifyRouteCommitted()
+  }, [location])
+
+  // Inertial wheel scrolling (client only; skipped under reduced motion).
+  useEffect(() => startSmoothScroll(), [])
 
   return (
     <>
@@ -41,30 +58,32 @@ function App() {
         Saltar al contenido
       </a>
 
-      <Header variant={isHome ? 'home' : 'galeria'} />
+      <ClickSpark sparkColor={THEME_COLORS[theme].sky} sparkCount={10} sparkRadius={40} sparkSize={10} duration={500}>
+        <Header variant={isHome ? 'home' : 'galeria'} likeButton={<LikeButton />} />
 
-      <main id="main-content">
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <>
-                <SEO {...routeSeo['/']} />
-                <HomePage />
-              </>
-            }
-          />
-          <Route
-            path="/galeria"
-            element={
-              <>
-                <SEO {...routeSeo['/galeria']} />
-                <GaleriaPage />
-              </>
-            }
-          />
-        </Routes>
-      </main>
+        <main id="main-content">
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <>
+                  <SEO {...routeSeo['/']} />
+                  <HomePage />
+                </>
+              }
+            />
+            <Route
+              path="/galeria"
+              element={
+                <>
+                  <SEO {...routeSeo['/galeria']} />
+                  <GaleriaPage />
+                </>
+              }
+            />
+          </Routes>
+        </main>
+      </ClickSpark>
 
       {/* Vercel Web Analytics + Speed Insights: client-only scripts, render nothing in SSR. */}
       <Analytics />
