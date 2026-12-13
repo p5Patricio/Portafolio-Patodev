@@ -38,12 +38,24 @@ export interface Repo {
    * Optional list of image paths (from /public). Empty = show placeholder.
    */
   images?: string[]
+  /**
+   * The project's own logo. When set, the card shows it centred on its brand
+   * background instead of the screenshot.
+   */
+  logo?: {
+    src: string
+    background: string
+    /**
+     * Blends the logo image into the panel when its own flat background is a
+     * shade off: `lighten` for dark logo backgrounds, `darken` for light ones.
+     */
+    blend?: 'lighten' | 'darken'
+  }
 }
 
 // ---------- Repo registry ----------
 
 export const REPOS: Repo[] = [
-  // ---- 2026 ----
   {
     id: 'rey-asesino',
     name: 'Rey Asesino',
@@ -58,13 +70,13 @@ export const REPOS: Repo[] = [
     technologies: ['python', 'fastapi', 'sqlalchemy', 'postgres', 'cloudflare', 'next', 'react', 'ts', 'tailwind'],
     repoUrl: 'https://github.com/p5Patricio/reyasesino-frontend',
     companionUrl: 'https://github.com/p5Patricio/reyasesino-backend',
-    liveUrl: 'https://reyasesino-frontend.vercel.app/',
+    liveUrl: 'https://reyasesino.com/',
     period: '2026',
     year: 2026,
     isPrivate: true,
     featured: true,
     illustration: 'pagoda',
-    images: ['/projects/thumbs/rey-asesino.webp'],
+    logo: { src: '/projects/logos/rey-asesino.webp', background: '#0b0b0c' },
   },
   {
     id: 'd-mox',
@@ -86,7 +98,86 @@ export const REPOS: Repo[] = [
     isPrivate: true,
     featured: true,
     illustration: 'mountain',
-    images: ['/projects/thumbs/demox.webp'],
+    logo: { src: '/projects/logos/demox.svg', background: '#0d0e14', blend: 'lighten' },
+  },
+  {
+    id: 'zengu',
+    name: 'Zëngu',
+    subtitle: {
+      es: 'Directorio de servicios del hogar en San Miguel de Allende',
+      en: 'Home-services directory for San Miguel de Allende',
+    },
+    description: {
+      es: 'Directorio en producción de profesionales de servicios del hogar en San Miguel de Allende. API en FastAPI + PostgreSQL con suscripciones mensuales cobradas con Mercado Pago, y autenticación con tokens de acceso en memoria y refresh token rotativo en cookie HttpOnly; frontend en React 19, Vite y Tailwind CSS 4.',
+      en: 'Production directory of home-service professionals in San Miguel de Allende. FastAPI + PostgreSQL API with monthly subscriptions billed through Mercado Pago, and auth built on in-memory access tokens plus a rotating refresh token in an HttpOnly cookie; React 19, Vite and Tailwind CSS 4 frontend.',
+    },
+    technologies: ['python', 'fastapi', 'postgres', 'react', 'vite', 'tailwind', 'js', 'docker'],
+    repoUrl: 'https://github.com/p5Patricio/Zengu-Frontend',
+    companionUrl: 'https://github.com/p5Patricio/Zengu-Backend',
+    liveUrl: 'https://zengu.mx/',
+    period: '2026',
+    year: 2026,
+    isPrivate: true,
+    featured: true,
+    logo: { src: '/projects/logos/zengu.webp', background: '#ffffff' },
+  },
+  {
+    id: 'archetype-nba',
+    name: 'ArchetypeNBA',
+    subtitle: {
+      es: 'Plataforma de scouting y analítica NBA con IA',
+      en: 'AI-powered NBA scouting & analytics platform',
+    },
+    description: {
+      es: 'Plataforma de analítica deportiva, machine learning y scouting táctico de la NBA. Backend FastAPI + PostgreSQL con motor de clustering y clasificación en scikit-learn sobre datos oficiales de la NBA API (23+ temporadas); frontend Next.js 16 con más de diez módulos (perfilamiento de jugadores, simulación 5 vs 5, +EV de props, matchups defensivos). Evolucionó desde un script de scikit-learn hasta una plataforma full-stack con 61 tests automatizados.',
+      en: 'Sports-science, machine-learning, and tactical scouting platform for the NBA. FastAPI + PostgreSQL backend with a scikit-learn clustering/classification engine over official NBA API data (23+ seasons); Next.js 16 frontend spanning ten-plus modules (player profiling, 5v5 simulation, props +EV, defensive matchups). Grew from a scikit-learn script into a full-stack platform with 61 automated tests.',
+    },
+    technologies: ['python', 'fastapi', 'postgres', 'next', 'ts', 'tailwind', 'scikit'],
+    repoUrl: 'https://github.com/p5Patricio/ArchetypeNBA',
+    period: '2025 – 2026',
+    year: 2025,
+    isPrivate: false,
+    featured: true,
+    logo: { src: '/projects/logos/archetype-nba.webp', background: '#050a14', blend: 'lighten' },
+  },
+  {
+    id: 'faro',
+    name: 'Faro',
+    subtitle: {
+      es: 'Plataforma de señales de inversión con IA',
+      en: 'AI investment-signal platform',
+    },
+    description: {
+      es: 'Plataforma experimental que convierte datos históricos de mercado en señales auditables de comprar, vender o mantener sobre el S&P 100, con confianza, riesgo, backtesting y trazabilidad del modelo. Backend en FastAPI y PostgreSQL, frontend en React, Vite y Tailwind.',
+      en: 'Experimental platform that turns historical market data into auditable BUY/SELL/HOLD signals for the S&P 100, complete with confidence, risk, backtesting, and model traceability. FastAPI + PostgreSQL backend with a React, Vite, and Tailwind frontend.',
+    },
+    technologies: ['python', 'fastapi', 'postgres', 'react', 'ts', 'vite', 'tailwind'],
+    repoUrl: 'https://github.com/p5Patricio/faro',
+    period: '2026',
+    year: 2026,
+    isPrivate: false,
+    featured: false,
+    logo: { src: '/projects/logos/faro.webp', background: '#000000' },
+  },
+  {
+    id: 'cuervos-app',
+    name: 'CuervosApp',
+    subtitle: {
+      es: 'PWA de pizarra táctica para un equipo de básquetbol',
+      en: 'Tactics-board PWA for a basketball team',
+    },
+    description: {
+      es: 'PWA táctil y local-first que usa el equipo de básquetbol Cuervos en la banca: pizarra táctica, control de sustituciones y gestión de la plantilla durante el partido, sin depender de la conexión. React, TypeScript, Tailwind CSS y Zustand sobre Vite.',
+      en: 'Touch-first, local-first PWA used courtside by the Cuervos basketball team: a tactics board, substitution tracking and roster management during the game, with no need for a connection. React, TypeScript, Tailwind CSS and Zustand on Vite.',
+    },
+    technologies: ['react', 'ts', 'vite', 'tailwind'],
+    repoUrl: 'https://github.com/p5Patricio/CuervosApp',
+    liveUrl: 'https://cuervos.patodev.com/',
+    period: '2026',
+    year: 2026,
+    isPrivate: false,
+    featured: false,
+    logo: { src: '/projects/logos/cuervos.svg', background: '#0a0a0c' },
   },
   {
     id: 'whisperkey',
@@ -105,46 +196,8 @@ export const REPOS: Repo[] = [
     period: '2026',
     year: 2026,
     isPrivate: false,
-    featured: true,
+    featured: false,
     images: ['/projects/thumbs/whisperkey.webp'],
-  },
-  {
-    id: 'garou',
-    name: 'Garou',
-    subtitle: {
-      es: 'App Android de entrenamiento y nutrición offline-first',
-      en: 'Offline-first Android fitness & nutrition app',
-    },
-    description: {
-      es: 'Aplicación Android offline-first construida con Expo y React Native para el registro de rutinas de hipertrofia, nutrición y métricas de progreso, con persistencia local en SQLite y sincronización con Android Health Connect, sin depender de conexión a internet.',
-      en: 'Offline-first Android app built with Expo and React Native for logging hypertrophy training routines, nutrition plans, and progress metrics, with local SQLite persistence and Android Health Connect integration — no internet connection required.',
-    },
-    technologies: ['expo', 'react', 'ts', 'sqlite'],
-    repoUrl: 'https://github.com/p5Patricio/garou',
-    period: '2026',
-    year: 2026,
-    isPrivate: false,
-    featured: false,
-    images: ['/projects/thumbs/garou.webp'],
-  },
-  {
-    id: 'mcp-agenda',
-    name: 'MCP Agenda',
-    subtitle: {
-      es: 'Servidor MCP de gestión de agenda para agentes de IA',
-      en: 'MCP calendar management server for AI agents',
-    },
-    description: {
-      es: 'Servidor MCP publicado en npm (mcp-agenda) con 11 herramientas para la gestión inteligente de calendarios por agentes de IA. Procesamiento de lenguaje natural en español e inglés vía chrono-node, persistencia en SQLite y soporte multiagente.',
-      en: 'MCP server published on npm (mcp-agenda) featuring 11 tools for intelligent calendar management by AI agents. Spanish/English natural language parsing via chrono-node, SQLite persistence, and multi-agent support.',
-    },
-    technologies: ['ts', 'node', 'sqlite'],
-    repoUrl: 'https://github.com/p5Patricio/mcp-agenda',
-    period: '2026',
-    year: 2026,
-    isPrivate: false,
-    featured: false,
-    images: ['/projects/thumbs/mcp-agenda.webp'],
   },
   {
     id: 'eclipse-desktop-agent',
@@ -167,81 +220,23 @@ export const REPOS: Repo[] = [
     images: ['/projects/thumbs/eclipse-desktop-agent.webp'],
   },
   {
-    id: 'interprete-lsm',
-    name: 'Intérprete LSM',
+    id: 'mcp-agenda',
+    name: 'MCP Agenda',
     subtitle: {
-      es: 'Traductor de Lengua de Señas Mexicana en tiempo real',
-      en: 'Real-time Mexican Sign Language interpreter',
+      es: 'Servidor MCP de gestión de agenda para agentes de IA',
+      en: 'MCP calendar management server for AI agents',
     },
     description: {
-      es: 'Sistema de visión por computadora para la interpretación en tiempo real de la Lengua de Señas Mexicana (LSM). Utiliza MediaPipe para la detección de puntos clave de manos y cuerpo y modelos de TensorFlow para clasificación.',
-      en: 'Computer vision system for real-time interpretation of Mexican Sign Language (LSM). Leverages MediaPipe for hand/body landmark detection and custom TensorFlow neural networks for classification.',
+      es: 'Servidor MCP publicado en npm (mcp-agenda) con 11 herramientas para la gestión inteligente de calendarios por agentes de IA. Procesamiento de lenguaje natural en español e inglés vía chrono-node, persistencia en SQLite y soporte multiagente.',
+      en: 'MCP server published on npm (mcp-agenda) featuring 11 tools for intelligent calendar management by AI agents. Spanish/English natural language parsing via chrono-node, SQLite persistence, and multi-agent support.',
     },
-    technologies: ['python', 'tensorflow', 'opencv', 'numpy'],
-    repoUrl: 'https://github.com/p5Patricio/Interprete-LSM',
-    period: '2025',
-    year: 2025,
-    isPrivate: false,
-    featured: false,
-    images: ['/projects/thumbs/interprete-lsm.webp'],
-  },
-  {
-    id: 'esteganobot',
-    name: 'EsteganoBOT',
-    subtitle: {
-      es: 'Plataforma de esteganografía digital en imágenes',
-      en: 'Digital image steganography platform',
-    },
-    description: {
-      es: 'Plataforma full-stack de esteganografía digital en imágenes (PNG/JPEG) con protección opcional por contraseña. Backend endurecido para producción: validación de magic bytes, límite de tamaño de archivo, rate limiting, sanitización de errores y limpieza automática de archivos temporales.',
-      en: 'Full-stack digital image steganography platform (PNG/JPEG) with optional password protection. Production-hardened backend: magic-bytes validation, file-size limits, rate limiting, error sanitization, and automatic temp-file cleanup.',
-    },
-    technologies: ['vue', 'js', 'node'],
-    repoUrl: 'https://github.com/p5Patricio/EsteganoBOT-frontend',
-    companionUrl: 'https://github.com/p5Patricio/EsteganoBOT-backend',
-    period: '2025 – 2026',
-    year: 2025,
-    isPrivate: false,
-    featured: false,
-    images: ['/projects/thumbs/esteganobot.webp'],
-  },
-  {
-    id: 'archetype-nba',
-    name: 'ArchetypeNBA',
-    subtitle: {
-      es: 'Plataforma de scouting y analítica NBA con IA',
-      en: 'AI-powered NBA scouting & analytics platform',
-    },
-    description: {
-      es: 'Plataforma de analítica deportiva, machine learning y scouting táctico de la NBA. Backend FastAPI + PostgreSQL con motor de clustering y clasificación en scikit-learn sobre datos oficiales de la NBA API (23+ temporadas); frontend Next.js 16 con más de diez módulos (perfilamiento de jugadores, simulación 5 vs 5, +EV de props, matchups defensivos). Evolucionó desde un script de scikit-learn hasta una plataforma full-stack con 61 tests automatizados.',
-      en: 'Sports-science, machine-learning, and tactical scouting platform for the NBA. FastAPI + PostgreSQL backend with a scikit-learn clustering/classification engine over official NBA API data (23+ seasons); Next.js 16 frontend spanning ten-plus modules (player profiling, 5v5 simulation, props +EV, defensive matchups). Grew from a scikit-learn script into a full-stack platform with 61 automated tests.',
-    },
-    technologies: ['python', 'fastapi', 'postgres', 'next', 'ts', 'tailwind', 'scikit'],
-    repoUrl: 'https://github.com/p5Patricio/ArchetypeNBA',
-    period: '2025 – 2026',
-    year: 2025,
-    isPrivate: false,
-    featured: true,
-    images: ['/projects/thumbs/archetype-nba.webp'],
-  },
-  {
-    id: 'infinite-tic-tac-toe',
-    name: 'Infinite Tic-Tac-Toe',
-    subtitle: {
-      es: 'Juego de gato con tablero de expansión infinita',
-      en: 'Infinite board expanding tic-tac-toe game',
-    },
-    description: {
-      es: 'Versión del clásico juego de gato con un tablero dinámico que se expande infinitamente según los movimientos de los jugadores. Construido en React con TypeScript y animación fluida.',
-      en: 'A twist on classic tic-tac-toe featuring a dynamic board that expands infinitely based on player moves. Built in React with TypeScript and fluid UI animations.',
-    },
-    technologies: ['react', 'ts', 'tailwind'],
-    repoUrl: 'https://github.com/p5Patricio/infinite-tic-tac-toe',
+    technologies: ['ts', 'node', 'sqlite'],
+    repoUrl: 'https://github.com/p5Patricio/mcp-agenda',
     period: '2026',
     year: 2026,
     isPrivate: false,
     featured: false,
-    images: ['/projects/thumbs/infinite-tic-tac-toe.webp'],
+    images: ['/projects/thumbs/mcp-agenda.webp'],
   },
   {
     id: 'ascii-vision',
@@ -263,102 +258,23 @@ export const REPOS: Repo[] = [
     images: ['/projects/thumbs/ascii-vision.webp'],
   },
   {
-    id: 'faro',
-    name: 'Faro',
+    id: 'garou',
+    name: 'Garou',
     subtitle: {
-      es: 'Plataforma de señales de inversión con IA',
-      en: 'AI investment-signal platform',
+      es: 'App Android de entrenamiento y nutrición offline-first',
+      en: 'Offline-first Android fitness & nutrition app',
     },
     description: {
-      es: 'Plataforma experimental que convierte datos históricos de mercado en señales auditables de comprar, vender o mantener sobre el S&P 100, con confianza, riesgo, backtesting y trazabilidad del modelo. Backend en FastAPI y PostgreSQL, frontend en React, Vite y Tailwind.',
-      en: 'Experimental platform that turns historical market data into auditable BUY/SELL/HOLD signals for the S&P 100, complete with confidence, risk, backtesting, and model traceability. FastAPI + PostgreSQL backend with a React, Vite, and Tailwind frontend.',
+      es: 'Aplicación Android offline-first construida con Expo y React Native para el registro de rutinas de hipertrofia, nutrición y métricas de progreso, con persistencia local en SQLite y sincronización con Android Health Connect, sin depender de conexión a internet.',
+      en: 'Offline-first Android app built with Expo and React Native for logging hypertrophy training routines, nutrition plans, and progress metrics, with local SQLite persistence and Android Health Connect integration — no internet connection required.',
     },
-    technologies: ['python', 'fastapi', 'postgres', 'react', 'ts', 'vite', 'tailwind'],
-    repoUrl: 'https://github.com/p5Patricio/faro',
+    technologies: ['expo', 'react', 'ts', 'sqlite'],
+    repoUrl: 'https://github.com/p5Patricio/garou',
     period: '2026',
     year: 2026,
     isPrivate: false,
     featured: false,
-    images: ['/projects/thumbs/faro.webp'],
-  },
-  {
-    id: 'cocheravecina',
-    name: 'CocheraVecina',
-    subtitle: {
-      es: 'Marketplace P2P de renta de cocheras para viajeros',
-      en: 'P2P parking-spot rental marketplace for travelers',
-    },
-    description: {
-      es: 'Marketplace peer-to-peer estilo Airbnb para rentar cocheras a viajeros en estancias cortas (2 a 15 días), en etapa temprana con piloto inicial en León, Guanajuato. Backend FastAPI con SQLAlchemy async y transacciones atómicas con bloqueo pesimista para evitar reservas dobles; frontend Next.js; pagos con Stripe Connect (Destination Charges) y despliegue en Docker.',
-      en: 'Early-stage Airbnb-style peer-to-peer marketplace for renting parking spots to travelers on short stays (2 to 15 days), piloted in León, Guanajuato. FastAPI backend with async SQLAlchemy and pessimistic-locking atomic transactions to prevent double bookings; Next.js frontend; Stripe Connect (Destination Charges) payments; Docker deployment.',
-    },
-    technologies: ['fastapi', 'sqlalchemy', 'postgres', 'next', 'react', 'ts', 'tailwind', 'docker', 'stripe'],
-    repoUrl: 'https://github.com/p5Patricio/CocheraVecina',
-    period: '2026',
-    year: 2026,
-    isPrivate: false,
-    featured: false,
-    images: ['/projects/thumbs/cocheravecina.webp'],
-  },
-  {
-    id: 'cv-patricio',
-    name: 'CV Engine',
-    subtitle: {
-      es: 'Motor de CV bilingüe automatizado con IA',
-      en: 'Automated bilingual AI CV engine',
-    },
-    description: {
-      es: 'Motor personal de currículum: una única fuente de datos en JSON se transforma con la API de Gemini en LaTeX adaptado a cada vacante, se verifica en CI que el PDF ocupe una sola página, y se publica como currículum web bilingüe (ES/EN) en GitHub Pages.',
-      en: 'Personal CV engine: a single JSON source of truth is tailored into LaTeX by the Gemini API, CI-verified to stay within one PDF page, and published as a bilingual (ES/EN) web resume on GitHub Pages.',
-    },
-    technologies: ['python', 'gemini', 'latex', 'js'],
-    repoUrl: 'https://github.com/p5Patricio/cv-patricio',
-    liveUrl: 'https://p5patricio.github.io/cv-patricio/',
-    period: '2026',
-    year: 2026,
-    isPrivate: false,
-    featured: false,
-    images: ['/projects/thumbs/cv-patricio.webp'],
-  },
-  {
-    id: 'ocean-depths',
-    name: 'Ocean Depths',
-    subtitle: {
-      es: 'Experiencia inmersiva de scroll oceánico',
-      en: 'Immersive ocean-depth scroll experience',
-    },
-    description: {
-      es: 'Experiencia web inmersiva de scroll que recorre el océano desde la superficie hasta las fosas abisales, con telemetría de profundidad en tiempo real, sintetizador ambiental procedural con Web Audio API y una línea de tiempo didáctica de 44 entradas.',
-      en: 'Immersive scroll-driven web experience descending from the ocean surface to the abyssal trenches, featuring real-time depth telemetry, a procedural ambient synth built with the Web Audio API, and a 44-entry didactic timeline.',
-    },
-    technologies: ['react', 'ts', 'vite', 'tailwind', 'framer'],
-    repoUrl: 'https://github.com/p5Patricio/ocean-depths',
-    liveUrl: 'https://p5patricio.github.io/ocean-depths/',
-    period: '2026',
-    year: 2026,
-    isPrivate: false,
-    featured: false,
-    images: ['/projects/thumbs/ocean-depths.webp'],
-  },
-  // ---- 2025 ----
-  {
-    id: 'art-classifier',
-    name: 'Art Classifier',
-    subtitle: {
-      es: 'Clasificador de obras de arte con redes neuronales',
-      en: 'Neural network art classification model',
-    },
-    description: {
-      es: 'Modelo de visión por computadora y aprendizaje profundo que clasifica pinturas y obras de arte por corriente artística y autor utilizando CNNs con TensorFlow y OpenCV.',
-      en: 'Computer vision and deep learning model that classifies paintings and artwork by artistic movement and author using CNNs trained with TensorFlow and OpenCV.',
-    },
-    technologies: ['python', 'tensorflow', 'opencv', 'numpy'],
-    repoUrl: 'https://github.com/p5Patricio/Art_Classifier',
-    period: '2025',
-    year: 2025,
-    isPrivate: false,
-    featured: false,
-    images: ['/projects/thumbs/art-classifier.webp'],
+    images: ['/projects/thumbs/garou.webp'],
   },
 ]
 

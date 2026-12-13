@@ -75,12 +75,16 @@ export interface TechTextProps {
 
 type Settings = Required<Omit<TechTextProps, 'className' | 'style' | 'hostRef' | 'layout' | 'onReady'>>;
 
-const LABEL_FONT = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+const LABEL_FONT = '11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+/** Space (px) cleared around the selection label so neighbouring glyphs never cover it. */
+const LABEL_KNOCKOUT = 3;
 const FALLOFF_STEPS = 8;
 const SPRING = 320;
 const INHERIT = /^(currentcolor|inherit)$/i;
 const INTRO_DELAY = 0.15;
 const KICK_DECAY = 0.62;
+/** Idle sweep dwell per glyph (seconds at speed 1), walking glyphs in reading order. */
+const SWEEP_SECONDS_PER_GLYPH = 0.45;
 
 const approach = (current: number, target: number, dt: number, seconds: number) =>
   current + (target - current) * (1 - Math.exp(-dt / seconds));
@@ -240,6 +244,7 @@ const TechText = ({
     const pointer = { x: 0, y: 0, inside: false };
     const grab = { x: 0, y: 0 };
     const lens = { x: 0, y: 0 };
+    let sweepIndex = -1;
     const frame = { x1: 0, y1: 0, x2: 0, y2: 0, alpha: 0, index: -1 };
 
     const invalidateLayout = () => {
@@ -543,7 +548,13 @@ const TechText = ({
       glyphs.forEach((glyph, i) => {
         const x1 = glyph.box.x1 + glyph.offset.x;
         const x2 = glyph.box.x2 + glyph.offset.x;
-        const d = x < x1 ? x1 - x : x > x2 ? x - x2 : 0;
+        const y1 = glyph.box.y1 + glyph.offset.y;
+        const y2 = glyph.box.y2 + glyph.offset.y;
+        // 2D distance to the glyph box, so a multi-line title picks the letter
+        // on the pointer's own line instead of the first one with a matching x.
+        const dx = x < x1 ? x1 - x : x > x2 ? x - x2 : 0;
+        const dy = y < y1 ? y1 - y : y > y2 ? y - y2 : 0;
+        const d = Math.hypot(dx, dy);
         if (d < bestDistance) {
           bestDistance = d;
           best = i;
@@ -741,12 +752,22 @@ const TechText = ({
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
       ctx.fillStyle = accent;
-      ctx.globalAlpha = 0.62 * a;
       const label =
         moved > 1
           ? `${signed(Math.round(glyph.offset.x))}, ${signed(Math.round(-glyph.offset.y))}`
           : `${glyph.char}  ${Math.round(glyph.box.x2 - glyph.box.x1)} × ${Math.round(glyph.box.y2 - glyph.box.y1)}`;
-      ctx.fillText(label, Math.round(frame.x1), Math.round(frame.y1) - 7);
+      const lx = Math.round(frame.x1);
+      const ly = Math.round(frame.y1) - 7;
+      // Multi-line text: the label can land on the line above. Clear a chip
+      // behind it (the page shows through the transparent canvas), so it reads
+      // like a design tool's size tag instead of vanishing into a letter.
+      const lw = ctx.measureText(label).width;
+      ctx.globalAlpha = a;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillRect(lx - LABEL_KNOCKOUT, ly - 11 - LABEL_KNOCKOUT, lw + LABEL_KNOCKOUT * 2, 11 + LABEL_KNOCKOUT * 2);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 0.8 * a;
+      ctx.fillText(label, lx, ly);
       ctx.globalAlpha = 1;
     };
 
@@ -955,9 +976,18 @@ const TechText = ({
       pulse += dt;
       let targetX = pointer.x;
       let targetY = pointer.y;
-      if (sweeping) {
-        targetX = view.left + (view.right - view.left) * (0.5 - 0.5 * Math.cos(clock * 0.45));
-        targetY = view.top + (view.bottom - view.top) * (0.45 + 0.1 * Math.sin(clock * 0.8));
+      // The idle sweep walks the glyphs in reading order (every letter of the
+      // first line, then the next line) and back, dwelling on each one, instead
+      // of a horizontal pass that would hop between lines.
+      sweepIndex = -1;
+      if (sweeping && glyphs.length > 0) {
+        const span = Math.max(1, glyphs.length - 1);
+        const step = clock / SWEEP_SECONDS_PER_GLYPH;
+        const phase = step % (2 * span);
+        sweepIndex = Math.round(phase <= span ? phase : 2 * span - phase);
+        const glyph = glyphs[sweepIndex];
+        targetX = (glyph.box.x1 + glyph.box.x2) / 2 + glyph.offset.x;
+        targetY = (glyph.box.y1 + glyph.box.y2) / 2 + glyph.offset.y;
       }
       const active = !introducing && (pointer.inside || sweeping || dragging >= 0);
       if (active && !placed) {
@@ -1018,7 +1048,15 @@ const TechText = ({
         });
       }
 
-      const focus = introducing ? typing : dragging >= 0 ? dragging : active ? glyphAt(lens.x, lens.y) : -1;
+      const focus = introducing
+        ? typing
+        : dragging >= 0
+          ? dragging
+          : sweepIndex >= 0
+            ? sweepIndex
+            : active
+              ? glyphAt(lens.x, lens.y)
+              : -1;
       if (focus >= 0 && s.selection) {
         const glyph = glyphs[focus];
         const bx1 = glyph.box.x1 + glyph.offset.x - 6;

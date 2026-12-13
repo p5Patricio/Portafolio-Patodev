@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import PulseHeart from './PulseHeart'
 import { useLanguage } from '../context/LanguageContext'
 import { DURATION, STAGGER } from '../lib/motion'
+import { INTRO_RELEASE_MS, introIsRunning } from '../lib/intro'
 import { LIKE_CAPSULE_TRANSITION_NAME } from '../lib/viewTransition'
 
 const STORAGE_KEY = 'portfolio:liked'
@@ -58,7 +59,9 @@ function LikeButton() {
       setEntered(true)
       return
     }
-    const timer = setTimeout(() => setEntered(true), ENTRANCE_DELAY_MS)
+    // After the welcome intro, the hero choreography starts when the logo flies.
+    const delay = ENTRANCE_DELAY_MS + (introIsRunning() ? INTRO_RELEASE_MS : 0)
+    const timer = setTimeout(() => setEntered(true), delay)
     return () => clearTimeout(timer)
   }, [])
 
@@ -102,7 +105,9 @@ function LikeButton() {
       data-entered={entered ? '' : undefined}
       // Own snapshot in route view transitions, so the fixed capsule holds still while the page cross-fades.
       style={{ viewTransitionName: LIKE_CAPSULE_TRANSITION_NAME }}
-      className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-30 ${ENTRANCE_CLASSES}`}
+      // Lives in the header's thumb dock (fixed at the bottom): the dock draws
+      // the capsule below lg; on lg+ the pill draws its own.
+      className={`relative [--like-pill:transparent] lg:[--like-pill:var(--color-surface)] ${ENTRANCE_CLASSES}`}
     >
     <PulseHeart
       liked={liked}
@@ -112,20 +117,22 @@ function LikeButton() {
       disabled={liked}
       label={message}
       prompt={
-        <span aria-hidden="true" className="hidden text-xs font-medium leading-none sm:inline">
+        <span aria-hidden="true" className="hidden text-xs font-medium leading-none lg:inline">
           {message}
         </span>
       }
-      likedColor="#00c6fd"
-      idleColor="#8a8f98"
-      pillColor="#15181d"
-      textColor="#edeae2"
-      size={32}
+      // CSS tokens, not hex: the markup stays identical in both themes (so
+      // hydration never mismatches) and the pill re-themes live with the page.
+      likedColor="var(--color-magenta)"
+      idleColor="var(--color-muted)"
+      pillColor="var(--like-pill)"
+      textColor="var(--color-paper)"
+      size={28}
       dotSize={PULSE.dotSize}
       overshoot={PULSE.overshoot}
       beat={PULSE.beat}
       corner={999}
-      pillClassName="rounded-full border border-line shadow-lg shadow-black/20"
+      pillClassName="rounded-full lg:border lg:border-line lg:shadow-lg lg:shadow-black/15"
     />
     </div>
   )

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../../test-utils'
+import { useTheme } from '../../context/ThemeContext'
 import TechTitle from '../TechTitle'
 
 vi.mock('../TechText', async () => {
@@ -10,15 +12,26 @@ vi.mock('../TechText', async () => {
     default: function MockTechText({
       onReady,
       layout,
+      color,
+      accentColor,
     }: {
       onReady?: () => void
       layout?: { lines: { top: number }[] } | null
+      color?: string
+      accentColor?: string
     }) {
       useEffect(() => {
         onReady?.()
       }, [onReady])
 
-      return <canvas data-testid="tech-text-canvas" data-first-line-top={layout?.lines[0]?.top} />
+      return (
+        <canvas
+          data-testid="tech-text-canvas"
+          data-first-line-top={layout?.lines[0]?.top}
+          data-color={color}
+          data-accent-color={accentColor}
+        />
+      )
     },
   }
 })
@@ -61,6 +74,8 @@ const mockRangeMeasurement = () => {
 
 describe('TechTitle', () => {
   afterEach(() => {
+    delete document.documentElement.dataset.theme
+    localStorage.clear()
     vi.restoreAllMocks()
   })
 
@@ -103,6 +118,41 @@ describe('TechTitle', () => {
     expect(screen.getByTestId('tech-text-canvas').parentElement).toHaveAttribute('aria-hidden', 'true')
   })
 
+  it('keeps plain text (no canvas) outside its enhanceFrom media query', async () => {
+    mockMotionPreference(false)
+    mockRangeMeasurement()
+    const { container } = renderWithProviders(
+      <TechTitle as="h2" enhanceFrom="(min-width: 1024px)">
+        Proyectos
+      </TechTitle>
+    )
+    // The mocked viewport query does not match (a phone).
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(screen.queryByTestId('tech-text-canvas')).not.toBeInTheDocument()
+    const source = container.querySelector('.tech-title-source') as HTMLElement
+    expect(source).toHaveAttribute('data-tech-text-ready', 'false')
+    expect(source.style.color).toBe('')
+  })
+
+  it('mounts the canvas when its enhanceFrom media query matches', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query: string) =>
+        ({
+          matches: query.includes('min-width'),
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }) as unknown as MediaQueryList
+    )
+    mockRangeMeasurement()
+    renderWithProviders(
+      <TechTitle as="h2" enhanceFrom="(min-width: 1024px)">
+        Proyectos
+      </TechTitle>
+    )
+    expect(await screen.findByTestId('tech-text-canvas')).toBeInTheDocument()
+  })
+
   it('pads the canvas by 0.25em without shifting the rendered glyphs', async () => {
     mockMotionPreference(false)
     mockRangeMeasurement()
@@ -125,5 +175,34 @@ describe('TechTitle', () => {
     expect(overlay.style.top).toBe('-12.75px')
     expect(overlay.style.bottom).toBe('-12.75px')
     expect(heading.style.overflow).toBe('visible')
+  })
+
+  it('passes dark paper colours to TechText when switching to the light theme', async () => {
+    mockMotionPreference(false)
+    mockRangeMeasurement()
+    const user = userEvent.setup()
+
+    function Harness() {
+      const { toggleTheme } = useTheme()
+      return (
+        <>
+          <button type="button" onClick={toggleTheme}>
+            Switch theme
+          </button>
+          <TechTitle as="h2">Patricio</TechTitle>
+        </>
+      )
+    }
+
+    renderWithProviders(<Harness />)
+
+    const canvas = await screen.findByTestId('tech-text-canvas')
+    expect(canvas).toHaveAttribute('data-color', '#ffffff')
+    expect(canvas).toHaveAttribute('data-accent-color', '#ffffff')
+
+    await user.click(screen.getByRole('button', { name: 'Switch theme' }))
+
+    expect(canvas).toHaveAttribute('data-color', '#14171c')
+    expect(canvas).toHaveAttribute('data-accent-color', '#14171c')
   })
 })

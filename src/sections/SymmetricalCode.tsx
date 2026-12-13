@@ -1,6 +1,7 @@
 import Section from '../components/Section'
 import SectionHeader from '../components/SectionHeader'
 import Button from '../components/Button'
+import { THUMB_FULL } from '../lib/thumbZone'
 import TextLink from '../components/TextLink'
 import Reveal from '../components/Reveal'
 import { useLanguage } from '../context/LanguageContext'
@@ -53,11 +54,11 @@ function SymmetricalCode() {
         ))}
       </div>
 
-      <Reveal className="mt-10 flex flex-wrap items-center gap-6 md:mt-14">
-        <Button href={STUDIO_URL} ariaLabel={s.ctaVisit}>
+      <Reveal className="mt-10 flex flex-col items-stretch gap-5 md:mt-14 md:flex-row md:flex-wrap md:items-center md:gap-6">
+        <Button href={STUDIO_URL} ariaLabel={s.ctaVisit} className={THUMB_FULL}>
           {s.ctaVisit}
         </Button>
-        <TextLink href="#contacto" className="mono-label text-xs">
+        <TextLink tapTarget href="#contacto" className="mono-label self-end text-xs md:self-auto">
           {s.ctaContact}
         </TextLink>
       </Reveal>

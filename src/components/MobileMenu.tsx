@@ -1,3 +1,4 @@
+import { setScrollLocked } from '../lib/smoothScroll'
 import { useEffect, useRef, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
@@ -34,7 +35,7 @@ function MobileMenu({ isOpen, onClose, items, closeAriaLabel, returnFocusRef }: 
   useEffect(() => {
     if (!isOpen) return
 
-    document.body.style.overflow = 'hidden'
+    setScrollLocked(true)
     closeButtonRef.current?.focus()
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -65,7 +66,7 @@ function MobileMenu({ isOpen, onClose, items, closeAriaLabel, returnFocusRef }: 
     window.addEventListener('keydown', handleKeyDown)
     const triggerEl = returnFocusRef.current
     return () => {
-      document.body.style.overflow = ''
+      setScrollLocked(false)
       window.removeEventListener('keydown', handleKeyDown)
       triggerEl?.focus()
     }

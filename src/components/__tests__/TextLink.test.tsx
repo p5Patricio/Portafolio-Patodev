@@ -61,6 +61,23 @@ describe('TextLink', () => {
     expect(link).toHaveClass('focus-visible:outline-2', 'focus-visible:outline-sky')
   })
 
+  it('grows to a 44px phone tap target with the underline on the label when tapTarget is set', () => {
+    renderWithProviders(
+      <TextLink href="#inicio" tapTarget>
+        Back to top
+      </TextLink>,
+    )
+    const link = screen.getByRole('link', { name: 'Back to top' })
+    expect(link).toHaveClass('max-md:min-h-11', 'inline-flex', 'items-center')
+    expect(link).not.toHaveClass('link-underline')
+    expect(screen.getByText('Back to top')).toHaveClass('link-underline')
+  })
+
+  it('keeps the default link box unchanged without tapTarget', () => {
+    renderWithProviders(<TextLink href="#inicio">Back to top</TextLink>)
+    expect(screen.getByRole('link', { name: 'Back to top' })).not.toHaveClass('max-md:min-h-11')
+  })
+
   it('underlines only the label, not the icon, when an icon is passed', () => {
     renderWithProviders(
       <TextLink href="https://github.com/x" icon={<svg data-testid="icon" aria-hidden="true" />}>

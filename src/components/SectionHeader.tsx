@@ -32,7 +32,7 @@ const ORDER_TITLE = 2
 const seq = (order: number) => ({ '--seq-order': order }) as CSSProperties
 
 /**
- * Swiss-style section header: `01 / LABEL` mono line (index in sky) with
+ * Swiss-style section header: `01 / LABEL` mono line (index in magenta) with
  * optional right-aligned meta, then the section title in sentence case.
  *
  * Scroll entrance (see "Section header sequence" in src/index.css): once
@@ -48,9 +48,9 @@ function SectionHeader({ index, label, title, meta, intro, id, as: Heading = 'h2
   return (
     <Reveal variant="sequence" className="flex flex-col gap-4 md:gap-5">
       <div className="seq-label flex items-baseline justify-between gap-4">
-        <p className="mono-label text-[12px] text-muted md:text-xs">
+        <p className="mono-label text-[13px] text-muted md:text-xs">
           <span className="split-mask">
-            <span className="split-word seq-rise text-sky" style={seq(ORDER_INDEX)}>
+            <span className="split-word seq-rise text-magenta" style={seq(ORDER_INDEX)}>
               {index}
             </span>
           </span>{' '}
@@ -74,7 +74,7 @@ function SectionHeader({ index, label, title, meta, intro, id, as: Heading = 'h2
 
       <Heading
         id={id}
-        className="font-stretch-wide text-[clamp(1.75rem,4.5vw,3rem)] leading-[0.95] font-extrabold tracking-[-0.03em] text-paper"
+        className="font-stretch-wide text-[clamp(2.25rem,4.5vw,3rem)] leading-[0.95] font-extrabold tracking-[-0.03em] text-paper"
       >
         <SplitWords text={title} startOrder={ORDER_TITLE} wordClassName="seq-rise" />
       </Heading>

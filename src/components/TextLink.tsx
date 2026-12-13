@@ -7,6 +7,9 @@ type CommonProps = {
   className?: string
   /** Leading icon. When set, only the label is underlined, not the icon. */
   icon?: ReactNode
+  /** Phones (<md): grow the link box to a 44px tap target. The underline
+   *  moves to the label span so it stays under the text. */
+  tapTarget?: boolean
 }
 
 type Props =
@@ -43,11 +46,14 @@ const BASE =
  * keyboard focus the text turns sky and a sky underline sweeps in from the
  * left, exiting to the right when the pointer leaves.
  */
-function TextLink({ children, className = '', icon, ...props }: Props) {
-  // With an icon, the underline moves to the label span so it sits under the
-  // text baseline instead of spanning the taller icon box.
-  const classes = `${BASE} ${icon ? 'inline-flex items-center gap-1.5' : 'link-underline'} ${className}`
-  const content = icon ? (
+function TextLink({ children, className = '', icon, tapTarget = false, ...props }: Props) {
+  // With an icon or a tap target, the underline moves to the label span so it
+  // sits under the text baseline instead of spanning the taller link box.
+  const labelSpan = Boolean(icon) || tapTarget
+  const classes = `${BASE} ${labelSpan ? 'inline-flex items-center gap-1.5' : 'link-underline'} ${
+    tapTarget ? 'max-md:min-h-11' : ''
+  } ${className}`
+  const content = labelSpan ? (
     <>
       {icon}
       <span className="link-underline">{children}</span>

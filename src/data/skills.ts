@@ -34,10 +34,10 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
       en: 'Fast, accessible interfaces with character.',
     },
     narrative: {
-      es: 'React 19 + TypeScript + Tailwind v4 es mi tridente para construir SPA y PWAs con animaciones fluidas. Uso Next.js cuando necesito SSR y Vite cuando quiero velocidad pura de desarrollo. Cada componente nace con accesibilidad y diseño responsive en mente.',
-      en: 'React 19 + TypeScript + Tailwind v4 is my trident for building SPAs and PWAs with fluid animations. I reach for Next.js when I need SSR and Vite when I want pure development speed. Every component is born with accessibility and responsive design in mind.',
+      es: 'React 19 + TypeScript + Tailwind v4 es mi tridente para construir SPA y PWAs con animaciones fluidas, y ahora llevo ese mismo stack al desarrollo móvil con React Native. Uso Next.js cuando necesito SSR y Vite cuando quiero velocidad pura de desarrollo. Cada componente nace con accesibilidad y diseño responsive en mente.',
+      en: 'React 19 + TypeScript + Tailwind v4 is my trident for building SPAs and PWAs with fluid animations, and I now bring that same stack to mobile development with React Native. I reach for Next.js when I need SSR and Vite when I want pure development speed. Every component is born with accessibility and responsive design in mind.',
     },
-    skills: ['react', 'next', 'vue', 'ts', 'js', 'tailwind', 'vite', 'html5', 'css3'],
+    skills: ['react', 'react-native', 'next', 'ts', 'js', 'tailwind', 'vite', 'html5', 'css3'],
     highlight: 'react',
   },
   {
@@ -49,10 +49,10 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
       en: 'Robust APIs, data modeling and persistence.',
     },
     narrative: {
-      es: 'Python + FastAPI para APIs de alto rendimiento con tipado automático. PostgreSQL como base relacional de confianza, Firebase para prototipos rápidos y SQLAlchemy para mantener el modelo de datos limpio y expresivo.',
-      en: 'Python + FastAPI for high-performance APIs with automatic typing. PostgreSQL as my trusted relational base, Firebase for rapid prototypes, and SQLAlchemy to keep the data model clean and expressive.',
+      es: 'Python + FastAPI y Node.js para APIs de alto rendimiento. PostgreSQL como base relacional de confianza, MongoDB cuando el modelo pide documentos y Firebase para prototipos rápidos.',
+      en: 'Python + FastAPI and Node.js for high-performance APIs. PostgreSQL as my trusted relational base, MongoDB when the model calls for documents, and Firebase for rapid prototypes.',
     },
-    skills: ['python', 'node', 'fastapi', 'sqlalchemy', 'postgres', 'mysql', 'sqlite', 'mongodb', 'firebase', 'supabase', 'neon'],
+    skills: ['python', 'node', 'fastapi', 'postgres', 'sqlite', 'mongodb', 'firebase'],
     highlight: 'python',
   },
   {
@@ -64,10 +64,10 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
       en: 'Production LLMs, machine learning and agent-powered development.',
     },
     narrative: {
-      es: 'Claude Code y Kimi son mis pair programmers diarios. Gemini y OpenAI para features con NLP en producción. Ollama para correr modelos locales y Whisper para dictado de voz sin nube. El desarrollo con agentes cambió mi velocidad de iteración.',
-      en: 'Claude Code and Kimi are my daily pair programmers. Gemini and OpenAI for production NLP features. Ollama to run local models and Whisper for offline voice dictation. Agent-powered development changed my iteration speed.',
+      es: 'Claude Code y Antigravity son mis pair programmers diarios. Gemini y OpenAI para features con NLP en producción, y OpenCV y TensorFlow para visión y machine learning. El desarrollo con agentes cambió mi velocidad de iteración.',
+      en: 'Claude Code and Antigravity are my daily pair programmers. Gemini and OpenAI for production NLP features, and OpenCV and TensorFlow for vision and machine learning. Agent-powered development changed my iteration speed.',
     },
-    skills: ['claude-code', 'antigravity', 'kimi-code', 'openclaw', 'gemini', 'openai', 'ollama', 'whisper', 'opencv', 'tensorflow', 'pandas', 'numpy'],
+    skills: ['claude-code', 'antigravity', 'openclaw', 'gemini', 'openai', 'opencv', 'tensorflow', 'pandas', 'numpy'],
     highlight: 'claude-code',
   },
   {
@@ -79,10 +79,10 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
       en: 'Containers, deployments and daily workflow.',
     },
     narrative: {
-      es: 'Docker para entornos reproducibles, Vercel para deploys instantáneos de frontend, y GitHub Actions para CI/CD sin fricción. Notion y Obsidian organizan mi conocimiento; Cloudflare protege y acelera todo lo que construyo.',
-      en: 'Docker for reproducible environments, Vercel for instant frontend deploys, and GitHub Actions for frictionless CI/CD. Notion and Obsidian organize my knowledge; Cloudflare protects and accelerates everything I build.',
+      es: 'Docker para entornos reproducibles, AWS para infraestructura en la nube y GitHub Actions para CI/CD sin fricción. Cloudflare protege y acelera todo lo que construyo.',
+      en: 'Docker for reproducible environments, AWS for cloud infrastructure, and GitHub Actions for frictionless CI/CD. Cloudflare protects and accelerates everything I build.',
     },
-    skills: ['github', 'git', 'docker', 'linux', 'cloudflare', 'vercel', 'render', 'notion', 'obsidian'],
+    skills: ['github', 'git', 'docker', 'linux', 'cloudflare', 'aws'],
     highlight: 'github',
   },
 ]

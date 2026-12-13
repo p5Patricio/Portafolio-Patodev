@@ -1,4 +1,5 @@
 import { isValidElement, useEffect, useRef, useState, type ElementType, type ReactNode } from 'react'
+import { THEME_COLORS, useTheme } from '../context/ThemeContext'
 import TechText, { type TechTextLayout, type TechTextLineLayout } from './TechText'
 
 type HeadingTag = 'h1' | 'h2' | 'h3' | 'div'
@@ -13,16 +14,19 @@ type TechTitleProps = {
   className?: string
   children: ReactNode
   'aria-hidden'?: boolean | 'true' | 'false'
+  /**
+   * Media query the canvas effect needs (e.g. `(min-width: 1024px)`). Outside
+   * it the plain text stays, so a page can style it differently there.
+   */
+  enhanceFrom?: string
 }
 
 const CANVAS_VERTICAL_PADDING_EM = 0.25
 
 const TECH_TEXT_CONFIG = {
-  color: '#ffffff',
-  accentColor: '#ffffff',
   intro: 'none' as const,
   reveal: 'letter' as const,
-  speed: 1,
+  speed: 0.5,
   bounce: 0.4,
   align: 'left' as const,
   lineStyle: 'dashed' as const,
@@ -98,7 +102,18 @@ const measureRenderedLines = (
  * has drawn the measured glyphs. Without JS or with reduced motion, the plain
  * title remains visible and no canvas is mounted.
  */
-function TechTitle({ as = 'h2', id, className = '', children, 'aria-hidden': ariaHidden }: TechTitleProps) {
+function TechTitle({
+  as = 'h2',
+  id,
+  className = '',
+  children,
+  'aria-hidden': ariaHidden,
+  enhanceFrom,
+}: TechTitleProps) {
+  const { theme } = useTheme()
+  const titleColor = THEME_COLORS[theme].techTitle
+  // Accent = colour, as in the user's ReactBits config (#ffffff / #ffffff).
+  const accentColor = titleColor
   const Tag: ElementType = as
   const SourceTag: ElementType = as === 'div' ? 'div' : 'span'
   const hostRef = useRef<HTMLElement | null>(null)
@@ -117,16 +132,21 @@ function TechTitle({ as = 'h2', id, className = '', children, 'aria-hidden': ari
 
   useEffect(() => {
     const query = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    const viewport = enhanceFrom ? window.matchMedia?.(enhanceFrom) : undefined
     const update = () => {
-      const nextEnabled = !query?.matches
+      const nextEnabled = !query?.matches && (!viewport || viewport.matches)
       setEnabled(nextEnabled)
       if (!nextEnabled) setReadyText(null)
     }
 
     update()
     query?.addEventListener?.('change', update)
-    return () => query?.removeEventListener?.('change', update)
-  }, [])
+    viewport?.addEventListener?.('change', update)
+    return () => {
+      query?.removeEventListener?.('change', update)
+      viewport?.removeEventListener?.('change', update)
+    }
+  }, [enhanceFrom])
 
   useEffect(() => {
     const host = hostRef.current
@@ -198,6 +218,8 @@ function TechTitle({ as = 'h2', id, className = '', children, 'aria-hidden': ari
             hostRef={hostRef}
             layout={layout}
             inheritTypography
+            color={titleColor}
+            accentColor={accentColor}
             onReady={() => setReadyText(text)}
             {...TECH_TEXT_CONFIG}
           />

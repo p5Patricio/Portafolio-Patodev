@@ -1,5 +1,8 @@
+import { scrollToTarget } from './smoothScroll'
 import { useCallback, type MouseEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
+import { DURATION, EASE } from './motion'
 
 /**
  * Route transitions through the View Transitions API.
@@ -45,14 +48,10 @@ export function notifyRouteCommitted(): void {
   for (const settle of [...pendingCommits]) settle()
 }
 
-/** Instant scroll (the page sets `scroll-behavior: smooth`): the hash target, or the top. */
+/** Instant scroll (the page scrolls smoothly otherwise): the hash target, or the top. */
 function settleScroll(hash: string): void {
   const target = hash ? document.getElementById(decodeURIComponent(hash)) : null
-  if (target) {
-    target.scrollIntoView({ block: 'start', behavior: 'instant' })
-  } else {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-  }
+  scrollToTarget(target ?? 0, { immediate: true })
 }
 
 /** Runs `navigate(to)` inside a view transition. Callers check `supportsViewTransitions()` first. */
@@ -78,6 +77,74 @@ export function startRouteTransition(to: string, navigate: (to: string) => void)
   // the DOM update still happens, so there is nothing to recover.
   transition.ready.catch(() => {})
   transition.finished.catch(() => {})
+}
+
+export type ThemeTransitionOrigin = { x: number; y: number }
+
+const THEME_WAVE_DURATION_MS = Math.round(DURATION.slow * 1000)
+const THEME_WAVE_EASING = `cubic-bezier(${EASE.inOutQuart.join(', ')})`
+
+let activeThemeTransitions = 0
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+/**
+ * Runs a theme switch inside the View Transitions API, revealing the new
+ * theme as a growing circle from `origin` via WAAPI on `::view-transition-new(root)`.
+ * Falls back to applying immediately when the API is unavailable or the user
+ * prefers reduced motion.
+ */
+export function startThemeTransition(apply: () => void, origin: ThemeTransitionOrigin): void {
+  if (!supportsViewTransitions() || prefersReducedMotion()) {
+    apply()
+    return
+  }
+
+  const root = document.documentElement
+  const endRadius = Math.hypot(
+    Math.max(origin.x, window.innerWidth - origin.x),
+    Math.max(origin.y, window.innerHeight - origin.y),
+  )
+
+  activeThemeTransitions += 1
+  root.dataset.vt = 'theme'
+
+  const transition = document.startViewTransition(() => {
+    flushSync(apply)
+  })
+
+  transition.ready
+    .then(() => {
+      root.animate?.(
+        {
+          clipPath: [
+            `circle(0px at ${origin.x}px ${origin.y}px)`,
+            `circle(${endRadius}px at ${origin.x}px ${origin.y}px)`,
+          ],
+        },
+        {
+          duration: THEME_WAVE_DURATION_MS,
+          easing: THEME_WAVE_EASING,
+          pseudoElement: '::view-transition-new(root)',
+        },
+      )
+    })
+    .catch(() => {})
+
+  transition.finished
+    .catch(() => {})
+    .finally(() => {
+      activeThemeTransitions = Math.max(0, activeThemeTransitions - 1)
+      if (activeThemeTransitions === 0 && root.dataset.vt === 'theme') {
+        delete root.dataset.vt
+      }
+    })
 }
 
 function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>): boolean {

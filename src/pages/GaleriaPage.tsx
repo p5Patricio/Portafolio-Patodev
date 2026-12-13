@@ -1,3 +1,5 @@
+import ProjectLogo from '../components/ProjectLogo'
+import { scrollToTarget } from '../lib/smoothScroll'
 import { useEffect, useMemo } from 'react'
 import { Globe, Lock } from 'lucide-react'
 import { FaGithub } from 'react-icons/fa6'
@@ -56,17 +58,25 @@ function ProjectCell({ repo, lang, demoLabel, codeLabel, backendLabel, privateLa
         />
 
         <div className="relative aspect-[16/10] overflow-hidden rounded">
-          {image ? (
+          {image || repo.logo ? (
             <>
-              <img
-                src={image}
-                alt={repo.name}
-                width={640}
-                height={400}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover transition-transform duration-(--motion-duration-slow) ease-out-expo motion-safe:group-hover/project:scale-[1.03] motion-safe:group-focus-within/project:scale-[1.03]"
-              />
+              {repo.logo ? (
+                <ProjectLogo
+                  logo={repo.logo}
+                  name={repo.name}
+                  className="transition-transform duration-(--motion-duration-slow) ease-out-expo motion-safe:group-hover/project:scale-[1.03] motion-safe:group-focus-within/project:scale-[1.03]"
+                />
+              ) : (
+                <img
+                  src={image}
+                  alt={repo.name}
+                  width={640}
+                  height={400}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-(--motion-duration-slow) ease-out-expo motion-safe:group-hover/project:scale-[1.03] motion-safe:group-focus-within/project:scale-[1.03]"
+                />
+              )}
               {/* At rest the cover sits slightly under the ink; the veil lifts on hover/focus. */}
               <span
                 aria-hidden="true"
@@ -89,9 +99,9 @@ function ProjectCell({ repo, lang, demoLabel, codeLabel, backendLabel, privateLa
         </h3>
         <p className="mt-2 line-clamp-3 text-sm text-muted">{repo.description[lang]}</p>
 
-        <div className="mt-auto flex flex-wrap items-center gap-5 pt-5">
+        <div className="mt-auto flex flex-wrap items-center gap-5 pt-5 max-md:justify-end">
           {showDemo && (
-            <TextLink
+            <TextLink tapTarget
               href={repo.liveUrl!}
               target="_blank"
               rel="noopener noreferrer"
@@ -102,7 +112,7 @@ function ProjectCell({ repo, lang, demoLabel, codeLabel, backendLabel, privateLa
             </TextLink>
           )}
           {showCode && (
-            <TextLink
+            <TextLink tapTarget
               href={repo.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -113,7 +123,7 @@ function ProjectCell({ repo, lang, demoLabel, codeLabel, backendLabel, privateLa
             </TextLink>
           )}
           {showCompanion && (
-            <TextLink
+            <TextLink tapTarget
               href={repo.companionUrl!}
               target="_blank"
               rel="noopener noreferrer"
@@ -152,14 +162,16 @@ function GaleriaPage() {
   const totalCount = ALL_REPOS_BY_YEAR.length
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+    scrollToTarget(0, { immediate: true })
   }, [])
 
   return (
     <Section id={TOP_ANCHOR_ID} first ariaLabelledBy="galeria-heading">
-      <TextLink to="/" viewTransition className="mono-label inline-flex items-center gap-2 text-xs">
-        ← {g.backHome}
-      </TextLink>
+      <div className="flex max-md:justify-end">
+        <TextLink tapTarget to="/" viewTransition className="mono-label inline-flex items-center gap-2 text-xs">
+          ← {g.backHome}
+        </TextLink>
+      </div>
 
       <div className="mt-8">
         <SectionHeader

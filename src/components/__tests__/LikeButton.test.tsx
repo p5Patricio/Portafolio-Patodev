@@ -7,9 +7,12 @@ import LikeButton from '../LikeButton'
 const STORAGE_KEY = 'portfolio:liked'
 const QUESTION = /¿te gusta el portafolio\?/i
 
+const originalMatchMedia = window.matchMedia
+
 describe('LikeButton', () => {
   beforeEach(() => {
     localStorage.clear()
+    delete document.documentElement.dataset.theme
     vi.restoreAllMocks()
   })
 
@@ -24,11 +27,9 @@ describe('LikeButton', () => {
     const button = await screen.findByRole('button', { name: QUESTION })
     expect(button).toHaveAttribute('aria-pressed', 'false')
     const wrapper = button.parentElement as HTMLElement
-    expect(wrapper).toHaveClass('fixed', 'z-30')
-    expect(button).not.toHaveClass('fixed')
-    expect(wrapper.className).toContain('bottom-[max(1rem,env(safe-area-inset-bottom))]')
-    expect(wrapper.className).toContain('right-[max(1rem,env(safe-area-inset-right))]')
-    expect(screen.getByText('¿Te gusta el portafolio?')).toHaveClass('hidden', 'sm:inline')
+    // Positioned by the header's thumb dock, not by itself.
+    expect(wrapper).not.toHaveClass('fixed')
+    expect(screen.getByText('¿Te gusta el portafolio?')).toHaveClass('hidden', 'lg:inline')
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /¿te gusta el portafolio\?, 42/i })).toBeInTheDocument()
@@ -177,5 +178,47 @@ describe('LikeButton', () => {
     renderWithProviders(<LikeButton />)
     const wrapper = (await screen.findByRole('button', { name: QUESTION })).parentElement as HTMLElement
     expect(wrapper.style.viewTransitionName).toBe('like-capsule')
+  })
+
+  it('colours the capsule with theme tokens, so its markup is the same in both themes', async () => {
+    document.documentElement.dataset.theme = 'light'
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ count: 1 }) }))
+    renderWithProviders(<LikeButton />)
+
+    const button = await screen.findByRole('button', { name: QUESTION })
+    expect(button.style.getPropertyValue('--ph-liked')).toBe('var(--color-magenta)')
+    expect(button.style.getPropertyValue('--ph-idle')).toBe('var(--color-muted)')
+    // The pill is transparent inside the mobile dock and the surface colour on lg+.
+    expect(button.style.getPropertyValue('--ph-pill')).toBe('var(--like-pill)')
+    expect(button.parentElement!.className).toContain('lg:[--like-pill:var(--color-surface)]')
+    expect(button.style.getPropertyValue('--ph-text')).toBe('var(--color-paper)')
+  })
+
+  it('waits for the welcome intro before entering', () => {
+    document.documentElement.classList.add('intro-run')
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })) as unknown as typeof window.matchMedia
+    vi.useFakeTimers()
+    try {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ count: 1 }) }))
+      renderWithProviders(<LikeButton />)
+      const wrapper = screen.getByRole('button', { name: QUESTION }).parentElement as HTMLElement
+      act(() => {
+        vi.advanceTimersByTime(1400)
+      })
+      expect(wrapper).not.toHaveAttribute('data-entered')
+      act(() => {
+        vi.advanceTimersByTime(1200)
+      })
+      expect(wrapper).toHaveAttribute('data-entered')
+    } finally {
+      vi.useRealTimers()
+      document.documentElement.classList.remove('intro-run')
+      window.matchMedia = originalMatchMedia
+    }
   })
 })

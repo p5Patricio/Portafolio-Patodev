@@ -1,8 +1,12 @@
+import { scrollToTarget } from '../lib/smoothScroll'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { ChevronDown } from 'lucide-react'
 import Section from '../components/Section'
 import Button from '../components/Button'
-import TiltCard from '../components/TiltCard'
+import { THUMB_FULL } from '../lib/thumbZone'
+import HeroLogo from '../components/HeroLogo'
+import WelcomeIntro from '../components/WelcomeIntro'
+import { introIsRunning } from '../lib/intro'
 import TechTitle from '../components/TechTitle'
 import { useLanguage } from '../context/LanguageContext'
 import type { Lang } from '../data/translations'
@@ -59,46 +63,32 @@ function useHeroIntro(): 'play' | 'skip' {
 function Hero() {
   const { t, lang } = useLanguage()
   const intro = useHeroIntro()
+  // Client-only (false in the prerender); it only drives effects, never markup.
+  const [welcomeIntro] = useState(introIsRunning)
 
   const scrollToNext = () => {
     const el = document.getElementById('proyectos')
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' })
-    } else {
-      window.scrollBy({ top: window.innerHeight * 0.8, behavior: 'smooth' })
-    }
+    scrollToTarget(el ?? window.scrollY + window.innerHeight * 0.8)
   }
 
   return (
-    <Section id="inicio" first ariaLabelledBy="hero-title" innerClassName="py-0!">
+    <Section id="inicio" first ariaLabelledBy="hero-title" className="overflow-x-clip" innerClassName="py-0!">
+      <WelcomeIntro />
       <div
         data-hero-intro={intro}
         className="flex min-h-[78svh] flex-col justify-center gap-8 py-20 md:min-h-[88svh] lg:grid lg:grid-cols-12 lg:items-center lg:gap-10"
       >
-        {/* Logo — <lg: centered between the tagline and the CTAs. The text
+        {/* Logo — <lg: the first thing on screen, large (~86vw) and centered
+            above the name; its 3D canvas overscan is clipped by the section. The text
             column below uses `display: contents` there, so its children and
             this logo share one flex column ordered with `order-*`.
             lg+: right grid column, vertically centered next to the name.
             Single <img> (no duplicate element, no duplicate request). */}
         <div
-          className="hero-enter hero-enter-scale order-4 flex justify-center lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-1"
+          className="hero-enter hero-enter-scale hero-logo-slot order-first flex justify-center lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-1"
           style={heroStep(HERO_SEQUENCE.logo)}
         >
-          <TiltCard className="w-[clamp(9rem,40vw,14rem)] lg:w-full lg:max-w-[440px]">
-            <span role="img" aria-label={t.hero.logoAlt} className="block">
-              <img
-                src="/logo-mark-lg.webp"
-                alt=""
-                aria-hidden="true"
-                width={872}
-                height={535}
-                loading="eager"
-                fetchPriority="high"
-                draggable={false}
-                className="h-auto w-full select-none"
-              />
-            </span>
-          </TiltCard>
+          <HeroLogo label={t.hero.logoAlt} playIntro={welcomeIntro} className="w-[min(86vw,30rem)] lg:w-full lg:max-w-[440px]" />
         </div>
 
         <div className="contents lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-10">
@@ -117,10 +107,14 @@ function Hero() {
             {t.hero.availability}
           </p>
 
+          {/* Desktop: the interactive TechText canvas, with the lines and
+              letters opened up so the selection's size tag sits in clear
+              space. Below lg: plain text with a light shine sweep instead. */}
           <TechTitle
             as="div"
             aria-hidden="true"
-            className="order-2 text-[clamp(3.75rem,17vw,10rem)] font-extrabold leading-[0.92] tracking-[-0.03em] text-paper font-stretch-wide [overflow-wrap:anywhere] md:text-[clamp(3rem,12vw,10rem)] lg:text-[clamp(3rem,8.5vw,9rem)] min-[1920px]:text-[clamp(10rem,9vw,14rem)] lg:order-none"
+            enhanceFrom="(min-width: 1024px)"
+            className="name-shine order-2 text-[clamp(3.75rem,17vw,10rem)] font-extrabold leading-[0.92] tracking-[-0.03em] text-paper lg:leading-[1.04] lg:tracking-[-0.01em] font-stretch-wide [overflow-wrap:anywhere] md:text-[clamp(3rem,12vw,10rem)] lg:text-[clamp(3rem,8.5vw,9rem)] min-[1920px]:text-[clamp(10rem,9vw,14rem)] lg:order-none"
           >
             <div className="hero-line" style={heroStep(HERO_SEQUENCE.nameFirst)}>
               <span>Patricio</span>
@@ -139,14 +133,14 @@ function Hero() {
             {t.hero.positioning.suffix}
           </p>
 
-          <div className="order-5 flex flex-wrap items-center gap-4 lg:order-none">
+          <div className="order-5 grid w-full grid-cols-2 gap-3 md:flex md:w-auto md:flex-wrap md:items-center md:gap-4 lg:order-none">
             <div className="hero-enter" style={heroStep(HERO_SEQUENCE.ctaPrimary)}>
-              <Button href="#contacto" external={false} ariaLabel={t.hero.ctaContactAriaLabel}>
+              <Button href="#contacto" external={false} ariaLabel={t.hero.ctaContactAriaLabel} className={THUMB_FULL}>
                 {t.hero.ctaContact}
               </Button>
             </div>
             <div className="hero-enter" style={heroStep(HERO_SEQUENCE.ctaSecondary)}>
-              <Button href={CV_URLS[lang]} variant="secondary" ariaLabel={t.hero.ctaCvAriaLabel}>
+              <Button href={CV_URLS[lang]} variant="secondary" ariaLabel={t.hero.ctaCvAriaLabel} className={THUMB_FULL}>
                 {t.hero.ctaCv}
               </Button>
             </div>

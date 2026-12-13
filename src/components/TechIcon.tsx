@@ -44,6 +44,8 @@ import {
 } from 'react-icons/si'
 
 import { FaWindows, FaMicrochip, FaTerminal, FaBoltLightning } from 'react-icons/fa6'
+import { FaAws } from 'react-icons/fa'
+import { TbBrandReactNative } from 'react-icons/tb'
 
 // ----- Official brand SVGs (not yet in react-icons) -----
 
@@ -121,6 +123,7 @@ function AntigravityIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
 export type TechId =
   // Frontend
   | 'react'
+  | 'react-native'
   | 'next'
   | 'vue'
   | 'ts'
@@ -167,6 +170,7 @@ export type TechId =
   | 'linux'
   | 'windows'
   | 'cloudflare'
+  | 'aws'
   | 'vercel'
   | 'neon'
   | 'render'
@@ -183,6 +187,7 @@ export type TechId =
 // eslint-disable-next-line react-refresh/only-export-components
 export const TECH_LABELS: Record<TechId, string> = {
   react: 'React',
+  'react-native': 'React Native',
   next: 'Next.js',
   vue: 'Vue.js',
   ts: 'TypeScript',
@@ -222,6 +227,7 @@ export const TECH_LABELS: Record<TechId, string> = {
   linux: 'Linux',
   windows: 'Windows',
   cloudflare: 'Cloudflare',
+  aws: 'AWS',
   vercel: 'Vercel',
   neon: 'Neon',
   render: 'Render',
@@ -244,6 +250,7 @@ export const TECH_LABELS: Record<TechId, string> = {
 // eslint-disable-next-line react-refresh/only-export-components
 export const TECH_COLORS: Partial<Record<TechId, string>> = {
   react: '#61DAFB',
+  'react-native': '#61DAFB',
   vue: '#4FC08D',
   ts: '#3178C6',
   js: '#F7DF1E',
@@ -268,6 +275,7 @@ export const TECH_COLORS: Partial<Record<TechId, string>> = {
   git: '#F05032',
   windows: '#00ADEF',
   cloudflare: '#F38020',
+  aws: '#FF9900',
   neon: '#00E5BF',
   obsidian: '#7C3AED',
 }
@@ -278,6 +286,7 @@ type IconComponent = ComponentType<SVGProps<SVGSVGElement>>
 
 const ICONS: Record<TechId, IconComponent> = {
   react: SiReact,
+  'react-native': TbBrandReactNative,
   next: SiNextdotjs,
   vue: SiVuedotjs,
   ts: SiTypescript,
@@ -317,6 +326,7 @@ const ICONS: Record<TechId, IconComponent> = {
   linux: SiLinux,
   windows: FaWindows,
   cloudflare: SiCloudflare,
+  aws: FaAws,
   vercel: SiVercel,
   neon: NeonIcon,
   render: RenderIcon,

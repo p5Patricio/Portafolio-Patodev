@@ -27,4 +27,18 @@ describe('LanguageSelector', () => {
     const esBtn = screen.getByRole('button', { name: /es/i })
     expect(esBtn).toHaveAttribute('aria-pressed', 'true')
   })
+
+  it('gives each option a real 44px target in touch mode, without overlapping hit areas', () => {
+    renderWithProviders(<LanguageSelector touch />)
+    for (const name of [/^es$/i, /^en$/i]) {
+      const button = screen.getByRole('button', { name })
+      expect(button).toHaveClass('min-h-11', 'min-w-9')
+      expect(button.className).not.toContain('before:-inset-4')
+    }
+  })
+
+  it('keeps the compact label with an expanded invisible hit area by default', () => {
+    renderWithProviders(<LanguageSelector />)
+    expect(screen.getByRole('button', { name: /^es$/i }).className).toContain('before:-inset-4')
+  })
 })

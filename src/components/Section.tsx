@@ -55,7 +55,7 @@ function Section({ id, children, className = '', innerClassName = '', ariaLabell
         )}
 
         <div className="px-4 md:px-6 lg:px-10">
-          <div className={`py-[clamp(4rem,8vw,7rem)] md:px-[clamp(1.5rem,3vw,3rem)] ${innerClassName}`}>
+          <div className={`pt-20 pb-16 md:px-[clamp(1.5rem,3vw,3rem)] md:py-[clamp(4rem,8vw,7rem)] ${innerClassName}`}>
             {children}
           </div>
         </div>

@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { notifyRouteCommitted, startRouteTransition, supportsViewTransitions } from '../viewTransition'
+import {
+  notifyRouteCommitted,
+  startRouteTransition,
+  startThemeTransition,
+  supportsViewTransitions,
+} from '../viewTransition'
 
 // Vitest runs from the project root (where vitest.config.ts lives).
 const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8')
@@ -53,7 +58,10 @@ beforeEach(() => {
 
 afterEach(() => {
   Reflect.deleteProperty(document, 'startViewTransition')
+  Reflect.deleteProperty(document.documentElement, 'animate')
+  delete document.documentElement.dataset.vt
   vi.useRealTimers()
+  vi.restoreAllMocks()
   document.body.innerHTML = ''
 })
 
@@ -137,5 +145,121 @@ describe('route transition CSS', () => {
       expect(block).toContain(pseudo)
     }
     expect(block).toMatch(/::view-transition-new\(\*\)\s*\{[^}]*animation:\s*none/)
+  })
+
+  it('scopes the theme wave overrides to html[data-vt="theme"] and clears child transition names', () => {
+    expect(css).toMatch(/html\[data-vt=['"]theme['"]\]\s+\*\s*\{[^}]*view-transition-name:\s*none\s*!important/)
+    expect(css).toMatch(
+      /html\[data-vt=['"]theme['"]\]::view-transition-old\(root\),\s*\nhtml\[data-vt=['"]theme['"]\]::view-transition-new\(root\)\s*\{[^}]*animation:\s*none;[^}]*mix-blend-mode:\s*normal;/,
+    )
+  })
+})
+
+describe('startThemeTransition', () => {
+  function mockMotion(reduced: boolean) {
+    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+      matches: query.includes('prefers-reduced-motion') ? reduced : false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }))
+  }
+
+  it('applies instantly when View Transitions API is unavailable', () => {
+    mockMotion(false)
+    const apply = vi.fn()
+
+    startThemeTransition(apply, { x: 100, y: 50 })
+
+    expect(apply).toHaveBeenCalledTimes(1)
+    expect(document.documentElement.dataset.vt).toBeUndefined()
+  })
+
+  it('applies instantly under prefers-reduced-motion even when View Transitions exist', () => {
+    mockMotion(true)
+    const start = mockStartViewTransition()
+    const apply = vi.fn()
+
+    startThemeTransition(apply, { x: 100, y: 50 })
+
+    expect(apply).toHaveBeenCalledTimes(1)
+    expect(start).not.toHaveBeenCalled()
+    expect(document.documentElement.dataset.vt).toBeUndefined()
+  })
+
+  it('sets data-vt="theme", animates ::view-transition-new(root) to the farthest corner, and clears data-vt after finished', async () => {
+    mockMotion(false)
+    let resolveFinished!: () => void
+    const finished = new Promise<void>((resolve) => {
+      resolveFinished = resolve
+    })
+    const start = vi.fn((update: () => void) => {
+      update()
+      return { finished, ready: Promise.resolve(), updateCallbackDone: Promise.resolve() }
+    })
+    Object.defineProperty(document, 'startViewTransition', { configurable: true, writable: true, value: start })
+
+    const animate = vi.fn()
+    Object.defineProperty(document.documentElement, 'animate', {
+      configurable: true,
+      writable: true,
+      value: animate,
+    })
+
+    const apply = vi.fn()
+    const origin = { x: 200, y: 40 }
+    const expectedRadius = Math.hypot(
+      Math.max(origin.x, window.innerWidth - origin.x),
+      Math.max(origin.y, window.innerHeight - origin.y),
+    )
+
+    startThemeTransition(apply, origin)
+
+    expect(start).toHaveBeenCalledTimes(1)
+    expect(apply).toHaveBeenCalledTimes(1)
+    expect(document.documentElement.dataset.vt).toBe('theme')
+
+    await Promise.resolve()
+    expect(animate).toHaveBeenCalledWith(
+      {
+        clipPath: [
+          `circle(0px at ${origin.x}px ${origin.y}px)`,
+          `circle(${expectedRadius}px at ${origin.x}px ${origin.y}px)`,
+        ],
+      },
+      {
+        duration: 650,
+        easing: 'cubic-bezier(0.76, 0, 0.24, 1)',
+        pseudoElement: '::view-transition-new(root)',
+      },
+    )
+
+    resolveFinished()
+    await finished
+    await Promise.resolve()
+    expect(document.documentElement.dataset.vt).toBeUndefined()
+  })
+
+  it('clears data-vt even when finished rejects', async () => {
+    mockMotion(false)
+    const start = vi.fn((update: () => void) => {
+      update()
+      return {
+        finished: Promise.reject(new Error('skipped')),
+        ready: Promise.reject(new Error('skipped')),
+        updateCallbackDone: Promise.resolve(),
+      }
+    })
+    Object.defineProperty(document, 'startViewTransition', { configurable: true, writable: true, value: start })
+
+    startThemeTransition(vi.fn(), { x: 10, y: 10 })
+    expect(document.documentElement.dataset.vt).toBe('theme')
+
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(document.documentElement.dataset.vt).toBeUndefined()
   })
 })

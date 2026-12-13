@@ -6,8 +6,10 @@ import { useLanguage } from '../context/LanguageContext'
 import Section from '../components/Section'
 import SectionHeader from '../components/SectionHeader'
 import Button from '../components/Button'
+import { THUMB_FULL } from '../lib/thumbZone'
 import TextLink from '../components/TextLink'
 import Reveal from '../components/Reveal'
+import CircularText from '../components/CircularText'
 import Footer from '../components/Footer'
 import { DURATION, EASE, TRANSITION } from '../lib/motion'
 
@@ -41,7 +43,7 @@ function Field({ id, label, children }: FieldProps) {
 }
 
 const inputClass =
-  'block w-full border-b border-line bg-transparent py-2.5 text-sm text-paper placeholder:text-muted/60 outline-none transition-colors duration-(--motion-duration-fast) ease-out-quart hover:border-muted disabled:opacity-60'
+  'block w-full border-b border-line bg-transparent py-3.5 text-sm text-paper placeholder:text-muted/60 outline-none transition-colors duration-(--motion-duration-fast) ease-out-quart hover:border-muted disabled:opacity-60'
 
 /** Distance, as a share of its own height, the status message rises from behind its mask. */
 const STATUS_MASK_OFFSET = '100%'
@@ -113,14 +115,14 @@ function Contacto() {
     <Section id="contacto" ariaLabelledBy="contacto-heading">
       <SectionHeader id="contacto-heading" index="05" label={t.nav.contacto} title={c.heading} />
 
-      <div className="mt-10 grid grid-cols-1 gap-12 md:mt-14 lg:grid-cols-12 lg:gap-16">
-        <Reveal className="lg:col-span-5">
+      <div className="mt-10 grid grid-cols-1 gap-12 md:mt-14 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-10">
+        <Reveal className="lg:col-span-5 lg:col-start-1 lg:row-start-1">
           <p className="max-w-[42ch] text-sm text-muted md:text-base">{c.intro.join(' ')}</p>
 
           <div className="mt-6 flex items-center gap-1 sm:flex-wrap sm:gap-4">
             <a
               href={c.info.email.href}
-              className="min-w-0 break-all text-lg text-paper underline decoration-line underline-offset-4 transition-colors hover:text-sky hover:decoration-sky outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky focus-visible:outline-offset-2 md:text-xl"
+              className="inline-flex min-h-11 min-w-0 items-center break-all text-lg text-paper underline decoration-line underline-offset-4 transition-colors hover:text-sky hover:decoration-sky outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky focus-visible:outline-offset-2 md:text-xl"
             >
               {c.info.email.value}
             </a>
@@ -145,8 +147,8 @@ function Contacto() {
 
           <p className="mono-label mt-3 text-[12px] text-muted">{c.info.location.value}</p>
 
-          <div className="mt-6 flex items-center gap-6">
-            <TextLink
+          <div className="mt-6 flex items-center gap-6 max-md:justify-end">
+            <TextLink tapTarget
               href={c.info.github.href!}
               target="_blank"
               rel="noopener noreferrer"
@@ -155,7 +157,7 @@ function Contacto() {
             >
               GitHub
             </TextLink>
-            <TextLink
+            <TextLink tapTarget
               href={c.info.linkedin.href!}
               target="_blank"
               rel="noopener noreferrer"
@@ -165,9 +167,10 @@ function Contacto() {
               LinkedIn
             </TextLink>
           </div>
+
         </Reveal>
 
-        <Reveal className="lg:col-span-7">
+        <Reveal className="lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
           <form onSubmit={handleSubmit} aria-busy={sending} className="flex flex-col gap-6">
             <input
               type="text"
@@ -239,9 +242,10 @@ function Contacto() {
               />
             </Field>
 
-            <div className="mt-2 flex flex-col items-start gap-3">
+            <div className="mt-2 flex flex-col items-stretch gap-3 md:items-start">
               <Button
                 type="submit"
+                className={THUMB_FULL}
                 disabled={sending || status === 'success'}
                 ariaLabel={sending ? c.form.sending : c.form.submit}
               >
@@ -292,6 +296,32 @@ function Contacto() {
               </div>
             </div>
           </form>
+        </Reveal>
+        {/* Badge: on mobile/tablet it closes the page (after the form, right
+            above the footer, centred); on desktop it sits in the info column
+            under the links, next to the form. */}
+        <Reveal className="flex justify-center lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:justify-start">
+          <CircularText
+            preset="badge"
+            text={c.circularText}
+            color="var(--color-paper)"
+            ringColor="var(--color-paper)"
+            onHover="speedUp"
+            direction="clockwise"
+            spinDuration={20}
+            draggable
+            hoverTilt={20}
+            tilt={0}
+            center="arrow"
+            size={200}
+            fontSize={24}
+            fontWeight={900}
+            letterSpacing={0}
+            startAngle={0}
+            repeat={1}
+            fill
+            ring={false}
+          />
         </Reveal>
       </div>
 

@@ -1,5 +1,5 @@
 import './index.css'
-import { useLayoutEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
@@ -10,7 +10,9 @@ import HomePage from './pages/HomePage'
 import GaleriaPage from './pages/GaleriaPage'
 import SEO from './components/SEO'
 import { routeSeo } from './data/seo'
+import { THEME_COLORS, useTheme } from './context/ThemeContext'
 import { notifyRouteCommitted } from './lib/viewTransition'
+import { startSmoothScroll } from './lib/smoothScroll'
 
 // GaleriaPage is imported eagerly (not React.lazy + Suspense) on purpose.
 // react-dom's server renderer emits *any* <Suspense> boundary's content
@@ -34,6 +36,7 @@ import { notifyRouteCommitted } from './lib/viewTransition'
 function App() {
   const location = useLocation()
   const isHome = location.pathname === '/'
+  const { theme } = useTheme()
 
   // Every route commit releases a pending route view transition (see
   // src/lib/viewTransition.ts) so the browser captures the new page. A layout
@@ -41,6 +44,9 @@ function App() {
   useLayoutEffect(() => {
     notifyRouteCommitted()
   }, [location])
+
+  // Inertial wheel scrolling (client only; skipped under reduced motion).
+  useEffect(() => startSmoothScroll(), [])
 
   return (
     <>
@@ -52,8 +58,8 @@ function App() {
         Saltar al contenido
       </a>
 
-      <ClickSpark sparkColor="#00c6fd" sparkCount={10} sparkRadius={40} sparkSize={10} duration={500}>
-        <Header variant={isHome ? 'home' : 'galeria'} />
+      <ClickSpark sparkColor={THEME_COLORS[theme].sky} sparkCount={10} sparkRadius={40} sparkSize={10} duration={500}>
+        <Header variant={isHome ? 'home' : 'galeria'} likeButton={<LikeButton />} />
 
         <main id="main-content">
           <Routes>
@@ -77,7 +83,6 @@ function App() {
             />
           </Routes>
         </main>
-        <LikeButton />
       </ClickSpark>
 
       {/* Vercel Web Analytics + Speed Insights: client-only scripts, render nothing in SSR. */}

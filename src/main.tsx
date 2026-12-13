@@ -4,17 +4,20 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App.tsx'
 import MotionProvider from './components/MotionProvider'
 import { LanguageProvider } from './context/LanguageContext'
+import { ThemeProvider } from './context/ThemeContext'
 
 const rootElement = document.getElementById('root')!
 
 const app = (
   <StrictMode>
     <BrowserRouter>
-      <LanguageProvider>
-        <MotionProvider>
-          <App />
-        </MotionProvider>
-      </LanguageProvider>
+      <ThemeProvider>
+        <LanguageProvider>
+          <MotionProvider>
+            <App />
+          </MotionProvider>
+        </LanguageProvider>
+      </ThemeProvider>
     </BrowserRouter>
   </StrictMode>
 )

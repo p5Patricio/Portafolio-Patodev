@@ -1,10 +1,14 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
 /* ==========================================================================
    Design tokens — "Blueprint structure + Swiss typographic voice"
    Derived from the duck logo (public/LogoDark.png). Dark, minimal, no
-   glass/glow/gradients. sky is the only UI accent; beak is a rare highlight;
-   coral is reserved for error states.
+   glass/glow/gradients. Two accents, both from the logo, with separate roles:
+   - sky:     interaction (links, focus rings, active/progress states).
+   - magenta: brand punctuation, used sparingly (section indexes, list
+              markers, the liked heart, the hero name's selection frame).
+   beak is a rare highlight; coral is reserved for error states.
    ========================================================================== */
 @theme {
   --color-ink: #0e1014;
@@ -15,6 +19,7 @@
   --color-sky: #00c6fd;
   --color-beak: #ffdf3a;
   --color-coral: #fe4548;
+  --color-magenta: #ff4c5e;
 
   --font-sans: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
@@ -50,11 +55,27 @@
                         (rotations, size changes, layout shifts).
    ========================================================================== */
 :root {
+  color-scheme: dark;
   --motion-duration-fast: 160ms;
   --motion-duration-base: 320ms;
   --motion-duration-slow: 650ms;
   --motion-duration-slower: 900ms;
   --motion-stagger: 70ms;
+}
+
+/* Light theme palette — overrides Tailwind v4 @theme colour tokens while
+   preserving WCAG AA (>= 4.5:1) text contrast on both ink and surface. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-ink: #f4f1ea;
+  --color-surface: #ebe7de;
+  --color-line: #d5d0c5;
+  --color-paper: #14171c;
+  --color-muted: #5b616b;
+  --color-sky: #006d99;
+  --color-beak: #826200;
+  --color-coral: #c62a2d;
+  --color-magenta: #c42b47;
 }
 
 @utility font-stretch-wide {
@@ -108,6 +129,11 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+}
+
+/* Lenis eases the scroll itself: native smooth scrolling would fight it. */
+html.lenis {
+  scroll-behavior: auto;
 }
 
 /* Scale every rem-based size (type, spacing) up slightly on tablet+ so body
@@ -192,6 +218,48 @@ body {
    TechTitle waits for every animation inside the name to finish
    (`getAnimations({ subtree: true })`) before measuring glyphs, so the
    delayed `.hero-line` reveal still lands before its canvas mounts. */
+/* Hero name below lg: the TechText canvas needs room the phone layout lacks,
+   so the name keeps its plain type and a slow light sweep crosses it every few
+   seconds in the interaction blue. Nothing overlays the letters. */
+@media (max-width: 1023.98px) {
+  .name-shine .hero-line {
+    background-image: linear-gradient(
+      100deg,
+      var(--color-paper) 0%,
+      var(--color-paper) 40%,
+      var(--color-sky) 50%,
+      var(--color-paper) 60%,
+      var(--color-paper) 100%
+    );
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: name-shine 6s var(--ease-in-out-quart, ease-in-out) 1.6s infinite;
+  }
+
+  .name-shine .hero-line + .hero-line {
+    animation-delay: 1.8s;
+  }
+}
+
+@keyframes name-shine {
+  0% {
+    background-position: 100% 0;
+  }
+  45%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name-shine .hero-line {
+    animation: none;
+  }
+}
+
 .hero-line {
   overflow: hidden;
 }
@@ -233,6 +301,49 @@ body {
     opacity: 0;
     transform: scale(0.96);
   }
+}
+
+/* --------------------------------------------------------------------------
+   Welcome intro (src/lib/intro.ts, src/components/WelcomeIntro.tsx).
+   The index.html bootstrap sets the classes on <html> before first paint, so
+   the veil and the lifted logo cover the page before hydration. Without JS
+   none of this matches and the page renders as usual.
+   - intro-veil:  full-screen veil in the page colour.
+   - intro-stage: the hero logo stage lifted to the centre of the screen,
+                  large. Its slot keeps the layout box (aspect ratio).
+   - intro:       the hero choreography waits (paused at its first frame).
+   - intro-run:   the hero logo slot skips its own entrance this page load.
+   -------------------------------------------------------------------------- */
+.intro-veil {
+  display: none;
+}
+
+.js.intro-veil .intro-veil {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--color-ink);
+}
+
+.js.intro-stage [data-intro-stage] {
+  position: fixed;
+  z-index: 61;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: min(78vw, 620px);
+  aspect-ratio: 872 / 535;
+  translate: -50% -50%;
+}
+
+.js.intro [data-hero-intro='play'] .hero-enter,
+.js.intro [data-hero-intro='play'] .hero-line > span {
+  animation-play-state: paused;
+}
+
+.js.intro-run [data-hero-intro='play'] .hero-logo-slot {
+  animation: none;
 }
 
 /* ---------- Section header sequence (JS-gated, SSR/no-JS safe) ----------
@@ -446,6 +557,25 @@ body {
     opacity: 0;
     transform: translateY(12px);
   }
+}
+
+/* Theme switch wave (View Transitions API): JS drives
+   ::view-transition-new(root) with a circular clip-path expanding from the
+   toggle button. Clearing view-transition-name on descendants ensures fixed
+   chrome (header, like capsule) is wiped by the same wave instead of
+   cross-fading independently. */
+html[data-vt='theme'] * {
+  view-transition-name: none !important;
+}
+
+html[data-vt='theme']::view-transition-group(root) {
+  animation: none;
+}
+
+html[data-vt='theme']::view-transition-old(root),
+html[data-vt='theme']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 /* Reduced motion: the route still changes inside the transition, but with no

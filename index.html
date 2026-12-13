@@ -4,11 +4,40 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Tags <html> with "js" as early as possible so CSS can gate
-         JS-only reveal/animation states behind `.js …` selectors. The
-         prerendered HTML (crawlers, no-JS) never runs this, so it always
-         sees fully visible, readable content by default. -->
-    <script>document.documentElement.classList.add('js')</script>
+    <!-- Tags <html> with "js" and the resolved theme ("light" | "dark") before
+         first paint so CSS can gate JS-only animations and avoid theme flash.
+         The prerendered HTML (crawlers, no-JS) never runs this, so it always
+         sees fully visible dark-theme content by default. -->
+    <script>
+      document.documentElement.classList.add('js')
+      try {
+        var storedTheme = localStorage.getItem('portfolio:theme')
+        var initialTheme =
+          storedTheme === 'light' || storedTheme === 'dark'
+            ? storedTheme
+            : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
+              ? 'light'
+              : 'dark'
+        document.documentElement.dataset.theme = initialTheme
+      } catch (e) {}
+      // Welcome intro (src/lib/intro.ts): first home visit of the session,
+      // no deep link, motion allowed. The timeout is a failsafe that uncovers
+      // the page if the app never takes over (keep in sync with the lib).
+      try {
+        var root = document.documentElement
+        if (
+          location.pathname === '/' &&
+          !location.hash &&
+          !sessionStorage.getItem('portfolio:intro') &&
+          !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        ) {
+          root.classList.add('intro-run', 'intro', 'intro-veil', 'intro-stage')
+          setTimeout(function () {
+            root.classList.remove('intro', 'intro-veil', 'intro-stage')
+          }, 5000)
+        }
+      } catch (e) {}
+    </script>
 
     <!-- Favicons -->
     <link rel="icon" href="/favicon.ico" sizes="any" />

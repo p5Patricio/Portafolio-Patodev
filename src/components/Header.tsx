@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { m, useReducedMotion, useSpring, type MotionValue } from 'framer-motion'
 import { Menu } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Logo from './Logo'
 import LanguageSelector from './LanguageSelector'
+import ThemeToggle from './ThemeToggle'
 import MobileMenu from './MobileMenu'
 import ScrollProgress from './ScrollProgress'
 import { useLanguage } from '../context/LanguageContext'
@@ -34,20 +35,30 @@ type Props = {
    *  (any other route) points every nav link back at the home page's
    *  anchors and statically highlights "Trabajo" instead. */
   variant?: 'home' | 'galeria'
+  /** The like capsule: part of the thumb dock below lg, floating bottom-right on lg+. */
+  likeButton?: ReactNode
 }
+
+/** Scroll distance (px) in one direction before the mobile dock hides or returns. */
+const DOCK_SCROLL_DELTA = 8
+/** The dock always shows within this distance (px) of the top and the bottom of the page. */
+const DOCK_EDGE_ZONE = 120
 
 /**
  * Shared site header: compact top bar (logo/wordmark, mono nav, ES/EN
  * toggle) on lg+, condensing to a slightly shorter, more opaque bar on
- * scroll. Below lg, the nav links collapse into a "Menú" button that opens
- * the full-screen MobileMenu overlay.
+ * scroll. Below lg, the header keeps only the brand: theme, language, like
+ * and the "Menú" button (which opens the full-screen MobileMenu overlay) move
+ * to a compact floating dock at the bottom, in the thumbs' reach. The dock
+ * slides away while scrolling down to read and returns on any scroll up.
  */
-function Header({ variant = 'home' }: Props) {
+function Header({ variant = 'home', likeButton }: Props) {
   const isHome = variant === 'home'
   const active = useActiveSection(SECTION_IDS)
   const { t } = useLanguage()
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [dockHidden, setDockHidden] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const navRef = useRef<HTMLElement>(null)
   const linkRefs = useRef(new Map<string, HTMLAnchorElement>())
@@ -68,7 +79,20 @@ function Header({ variant = 'home' }: Props) {
   const indicatorOpacity = useSpring(0, SPRING.snappy)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    let anchorY = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      setScrolled(y > 24)
+      const nearEdge =
+        y < DOCK_EDGE_ZONE || y + window.innerHeight > document.documentElement.scrollHeight - DOCK_EDGE_ZONE
+      if (nearEdge) {
+        setDockHidden(false)
+        anchorY = y
+      } else if (Math.abs(y - anchorY) > DOCK_SCROLL_DELTA) {
+        setDockHidden(y > anchorY)
+        anchorY = y
+      }
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -181,25 +205,39 @@ function Header({ variant = 'home' }: Props) {
               />
             </nav>
 
-            <div className="flex items-center gap-6">
-              <LanguageSelector className="hidden lg:flex" />
-              <LanguageSelector className="lg:hidden" />
-              <button
-                ref={menuButtonRef}
-                type="button"
-                onClick={() => setMenuOpen(true)}
-                aria-haspopup="dialog"
-                aria-expanded={menuOpen}
-                className={`mono-label relative inline-flex min-h-11 items-center gap-2 text-xs text-paper lg:hidden ${FOCUS_RING}`}
-              >
-                <Menu className="h-4 w-4" aria-hidden="true" />
-                {t.nav.menuOpen}
-              </button>
+            <div className="hidden items-center gap-6 lg:flex">
+              <ThemeToggle />
+              <LanguageSelector />
             </div>
           </div>
         </div>
         {isHome && <ScrollProgress className="absolute inset-x-0 -bottom-px" />}
       </header>
+
+      {/* Thumb dock (below lg): one compact capsule centred at the bottom edge,
+          reachable by either thumb. On lg+ it sheds its chrome and never hides,
+          so only the like capsule remains, floating bottom-right. */}
+      <div
+        data-testid="mobile-dock"
+        data-hidden={dockHidden && !menuOpen ? '' : undefined}
+        className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full border border-line bg-surface/85 py-1 pr-1 pl-1.5 shadow-lg shadow-black/20 backdrop-blur-md transition-[translate,opacity] duration-(--motion-duration-base) ease-out-quart focus-within:translate-y-0 focus-within:opacity-100 data-[hidden]:translate-y-[calc(100%+1.5rem)] data-[hidden]:opacity-0 motion-reduce:transition-none lg:right-[max(1rem,env(safe-area-inset-right))] lg:bottom-[max(1rem,env(safe-area-inset-bottom))] lg:left-auto lg:translate-x-0 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:data-[hidden]:translate-y-0 lg:data-[hidden]:opacity-100 lg:backdrop-blur-none"
+      >
+        <ThemeToggle className="lg:hidden" />
+        <LanguageSelector touch className="lg:hidden" />
+        <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-line lg:hidden" />
+        {likeButton}
+        <button
+          ref={menuButtonRef}
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={menuOpen}
+          className={`mono-label relative inline-flex min-h-11 items-center gap-2 rounded-full bg-paper px-4 text-xs text-ink lg:hidden ${FOCUS_RING}`}
+        >
+          <Menu className="h-4 w-4" aria-hidden="true" />
+          {t.nav.menuOpen}
+        </button>
+      </div>
 
       <MobileMenu
         isOpen={menuOpen}

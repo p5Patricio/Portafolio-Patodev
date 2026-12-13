@@ -39,14 +39,13 @@ describe('App', () => {
     expect(selectors.length).toBeGreaterThanOrEqual(1)
   })
 
-  it.each(['/', '/galeria'])('renders one fixed like capsule on %s', async (route) => {
+  it.each(['/', '/galeria'])('renders one like capsule, inside the mobile dock, on %s', async (route) => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ count: 7 }) }))
     renderWithProviders(<App />, { route })
 
     const buttons = await screen.findAllByRole('button', { name: /¿te gusta el portafolio\?/i })
     expect(buttons).toHaveLength(1)
-    expect(buttons[0].parentElement).toHaveClass('fixed', 'z-30')
-    expect(buttons[0]).not.toHaveClass('fixed')
+    expect(screen.getByTestId('mobile-dock')).toContainElement(buttons[0])
   })
 
   it('runs the "view all" navigation as a view transition and captures the gallery at the top once it commits', async () => {

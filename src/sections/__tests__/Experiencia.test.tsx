@@ -26,9 +26,14 @@ describe('Experiencia', () => {
     expect(screen.getByText(/2025 — 2026/i)).toBeInTheDocument()
   })
 
-  it('renders each entry as an open list row (no images, no modal)', () => {
+  it('renders each entry as an open list row with only its institution emblem (no modal)', () => {
     renderWithProviders(<Experiencia />)
-    expect(screen.queryAllByRole('img')).toHaveLength(0)
+    const logos = screen.getAllByRole('img')
+    expect(logos.map((img) => img.getAttribute('alt'))).toEqual([
+      'Universidad de Guanajuato logo',
+      'Mazda Motor Manufacturing logo',
+    ])
+    expect(logos.map((img) => img.getAttribute('src'))).toEqual(['/experience/ugto.webp', '/experience/mazda.webp'])
     expect(screen.queryByTestId('image-modal')).not.toBeInTheDocument()
   })
 

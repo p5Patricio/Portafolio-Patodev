@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../test-utils'
+import { useLanguage } from '../context/LanguageContext'
 import MotionProvider from '../components/MotionProvider'
 import Contacto from './Contacto'
 
@@ -207,6 +208,35 @@ describe('Contacto', () => {
       await screen.findByText(/mensaje enviado/i)
       await waitFor(() => expect(screen.queryByText(/no se pudo enviar/i)).not.toBeInTheDocument())
       expect(fetch).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  describe('circular text badge', () => {
+    function SwitchToEnglish() {
+      const { setLang } = useLanguage()
+      return (
+        <button type="button" onClick={() => setLang('en')}>
+          Switch EN
+        </button>
+      )
+    }
+
+    it('renders the decorative circular text under LazyMotion strict in ES and EN', async () => {
+      const user = userEvent.setup()
+      const { container } = renderWithProviders(
+        <MotionProvider>
+          <SwitchToEnglish />
+          <Contacto />
+        </MotionProvider>,
+      )
+
+      const badge = container.querySelector('[data-circular-text]')
+      expect(badge).not.toBeNull()
+      expect(badge).toHaveAttribute('aria-hidden', 'true')
+      expect(badge?.textContent).toBe('PATO DEV*INGENIERO DE SOFTWARE*')
+
+      await user.click(screen.getByRole('button', { name: 'Switch EN' }))
+      expect(badge?.textContent).toBe('PATO DEV*SOFTWARE ENGINEER*')
     })
   })
 })

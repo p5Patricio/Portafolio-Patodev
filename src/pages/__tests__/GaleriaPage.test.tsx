@@ -38,10 +38,15 @@ describe('GaleriaPage', () => {
     })
   })
 
-  it('renders project cover images for every repository', () => {
+  it('renders the project logo, or else its cover image, for every repository', () => {
     renderWithProviders(<GaleriaPage />)
     ALL_REPOS_BY_YEAR.forEach((repo) => {
-      expect(screen.getByAltText(repo.name)).toBeInTheDocument()
+      if (repo.logo) {
+        expect(screen.getByAltText(`${repo.name} logo`)).toHaveAttribute('src', repo.logo.src)
+        expect(screen.queryByAltText(repo.name)).not.toBeInTheDocument()
+      } else {
+        expect(screen.getByAltText(repo.name)).toBeInTheDocument()
+      }
     })
   })
 
@@ -61,7 +66,9 @@ describe('GaleriaPage', () => {
       expect(card).toHaveClass('hover:bg-surface', 'focus-within:bg-surface')
       expect(title).toHaveClass('group-hover/project:text-sky', 'group-focus-within/project:text-sky')
 
-      const cover = screen.getByAltText(repo.name)
+      const cover = repo.logo
+        ? (screen.getByAltText(`${repo.name} logo`).closest('[data-project-logo]') as HTMLElement)
+        : screen.getByAltText(repo.name)
       expect(cover).toHaveClass(
         'motion-safe:group-hover/project:scale-[1.03]',
         'motion-safe:group-focus-within/project:scale-[1.03]',

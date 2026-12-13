@@ -24,6 +24,11 @@ const getFinePointer = () => window.matchMedia(FINE_POINTER_QUERY).matches
 // Prerender and hydration assume no fine pointer, so the markup never differs.
 const getServerFinePointer = () => false
 
+/** True on devices that hover with a precise pointer; false in the prerender and during hydration. */
+export function useFinePointer(): boolean {
+  return useSyncExternalStore(subscribeFinePointer, getFinePointer, getServerFinePointer)
+}
+
 type Options = {
   /** Max travel of the element in px. */
   pull?: number
@@ -58,7 +63,7 @@ export type Magnetic = {
  */
 export function useMagnetic({ pull = MAGNETIC_PULL, depth = MAGNETIC_DEPTH, disabled = false }: Options = {}): Magnetic {
   const reduceMotion = useReducedMotion()
-  const finePointer = useSyncExternalStore(subscribeFinePointer, getFinePointer, getServerFinePointer)
+  const finePointer = useFinePointer()
   const enabled = finePointer && !reduceMotion && !disabled
 
   // Pointer position relative to the element's center, normalized to -1..1.

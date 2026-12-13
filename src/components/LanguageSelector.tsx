@@ -3,6 +3,8 @@ import type { Lang } from '../data/translations'
 
 type Props = {
   className?: string
+  /** Real 44px-tall targets side by side (thumb dock), instead of overlapping invisible hit areas. */
+  touch?: boolean
 }
 
 const FOCUS_RING =
@@ -14,11 +16,13 @@ const FOCUS_RING =
  * the visible label can stay small while the touch target still clears the
  * 44px minimum.
  */
-function LanguageSelector({ className = '' }: Props) {
+function LanguageSelector({ className = '', touch = false }: Props) {
   const { lang, setLang } = useLanguage()
 
   const optionClass = (opt: Lang) =>
-    `relative inline-flex items-center justify-center before:absolute before:-inset-4 before:content-[''] transition-colors ${FOCUS_RING} ${
+    `relative inline-flex items-center justify-center transition-colors ${
+      touch ? 'min-h-11 min-w-9 rounded-full' : "before:absolute before:-inset-4 before:content-['']"
+    } ${FOCUS_RING} ${
       lang === opt ? 'text-paper' : 'text-muted hover:text-paper'
     }`
 
@@ -26,7 +30,7 @@ function LanguageSelector({ className = '' }: Props) {
     <div
       role="group"
       aria-label="Language selector"
-      className={`mono-label flex items-center gap-1.5 text-[12px] ${className}`}
+      className={`mono-label flex items-center text-[12px] ${touch ? 'gap-0' : 'gap-1.5'} ${className}`}
     >
       <button type="button" aria-pressed={lang === 'es'} onClick={() => setLang('es')} className={optionClass('es')}>
         ES

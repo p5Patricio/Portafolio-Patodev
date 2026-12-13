@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '../../test-utils'
 import Header from '../Header'
@@ -25,6 +25,48 @@ describe('Header', () => {
     renderWithProviders(<Header />)
     const selectors = screen.getAllByRole('group', { name: /language selector/i })
     expect(selectors.length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('renders the theme toggle in the top bar (lg+) and in the mobile dock', () => {
+    renderWithProviders(<Header />)
+    const toggles = screen.getAllByRole('button', { name: /cambiar a tema claro/i })
+    expect(toggles).toHaveLength(2)
+    expect(screen.getByTestId('mobile-dock')).toContainElement(toggles[1])
+  })
+
+  it('puts theme, language, like and menu in the bottom thumb dock below lg', () => {
+    renderWithProviders(<Header likeButton={<button type="button">like</button>} />)
+    const dock = screen.getByTestId('mobile-dock')
+    expect(dock).toHaveClass('fixed', 'z-30', 'left-1/2', 'lg:left-auto', 'lg:translate-x-0')
+    expect(dock.className).toContain('bottom-[max(0.75rem,env(safe-area-inset-bottom))]')
+    // On lg+ only the like capsule remains, bottom-right, and it never slides away.
+    expect(dock.className).toContain('lg:right-[max(1rem,env(safe-area-inset-right))]')
+    expect(dock).toHaveClass('lg:data-[hidden]:opacity-100', 'lg:data-[hidden]:translate-y-0')
+    expect(within(dock).getByRole('group', { name: /language selector/i })).toBeInTheDocument()
+    expect(within(dock).getByRole('button', { name: 'like' })).toBeInTheDocument()
+    expect(within(dock).getByRole('button', { name: /menú/i })).toHaveClass('lg:hidden')
+  })
+
+  it('slides the dock away while scrolling down and brings it back on scroll up', () => {
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 5000 })
+    renderWithProviders(<Header />)
+    const dock = screen.getByTestId('mobile-dock')
+    const scrollTo = (y: number) => {
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: y })
+      act(() => {
+        window.dispatchEvent(new Event('scroll'))
+      })
+    }
+    scrollTo(600)
+    expect(dock).toHaveAttribute('data-hidden')
+    scrollTo(560)
+    expect(dock).not.toHaveAttribute('data-hidden')
+    scrollTo(900)
+    expect(dock).toHaveAttribute('data-hidden')
+    // Near the end of the page (the footer) it always shows.
+    scrollTo(5000 - window.innerHeight - 50)
+    expect(dock).not.toHaveAttribute('data-hidden')
+    scrollTo(0)
   })
 
   it('opens the mobile menu, closes it on Escape, and returns focus to the trigger', async () => {
