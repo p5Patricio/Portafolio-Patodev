@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Cuervos Básquetbol">
+  <defs>
+    <radialGradient id="cuervos-bg" cx="50%" cy="42%" r="58%">
+      <stop offset="0%" stop-color="#1A1A20" />
+      <stop offset="100%" stop-color="#0A0A0C" />
+    </radialGradient>
+    <linearGradient id="cuervos-orange" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF6014" />
+      <stop offset="100%" stop-color="#ED4B00" />
+    </linearGradient>
+    <clipPath id="ball-clip">
+      <circle cx="256" cy="230" r="126" />
+    </clipPath>
+  </defs>
+
+  <!-- Outer Obsidian Shield / Crest -->
+  <circle cx="256" cy="256" r="244" fill="url(#cuervos-bg)" stroke="#ED4B00" stroke-width="12" />
+  <circle cx="256" cy="256" r="224" fill="none" stroke="#F8FAFC" stroke-opacity="0.14" stroke-width="2" />
+
+  <!-- Basketball Emblem -->
+  <circle cx="256" cy="230" r="126" fill="#121214" stroke="url(#cuervos-orange)" stroke-width="10" />
+  <g clip-path="url(#ball-clip)" fill="none" stroke="#ED4B00" stroke-width="7" stroke-linecap="round">
+    <line x1="256" y1="100" x2="256" y2="360" />
+    <line x1="126" y1="230" x2="386" y2="230" />
+    <path d="M168 122 C216 178, 216 282, 168 338" />
+    <path d="M344 122 C296 178, 296 282, 344 338" />
+  </g>
+
+  <!-- Stylized Crow Wing / Crest Silhouette -->
+  <path
+    d="M256 138 L294 186 L342 172 L308 218 L340 246 L278 238 L256 276 L234 238 L172 246 L204 218 L170 172 L218 186 Z"
+    fill="#0A0A0C"
+    stroke="#F8FAFC"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M242 184 L256 154 L270 184 L256 206 Z"
+    fill="#ED4B00"
+  />
+
+  <!-- Wordmark -->
+  <text
+    x="256"
+    y="424"
+    text-anchor="middle"
+    fill="#F8FAFC"
+    font-family="'Barlow Condensed', 'Arial Narrow', Impact, sans-serif"
+    font-size="64"
+    font-weight="900"
+    letter-spacing="6"
+  >CUERVOS</text>
+  <rect x="176" y="440" width="160" height="4" rx="2" fill="#ED4B00" />
+</svg>

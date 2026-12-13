@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <!-- Definitions for gradients and animations -->
+  <defs>
+    <!-- Glowing shadow for the central dot -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Outer Hexagon Border (White) -->
+  <polygon points="100,6 181.3,53 181.3,147 100,194 18.7,147 18.7,53" 
+           fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" />
+
+  <!-- Inner Hexagon Fill (Deep Dark Navy) -->
+  <polygon points="100,10 177.8,55 177.8,145 100,190 22.2,145 22.2,55" 
+           fill="#111317" />
+
+  <!-- Background Mesh/Grid Lines (Grey) -->
+  <!-- Diagonal Axis Lines -->
+  <line x1="18.7" y1="53" x2="181.3" y2="147" stroke="#2D3139" stroke-width="1.2" />
+  <line x1="18.7" y1="147" x2="181.3" y2="53" stroke="#2D3139" stroke-width="1.2" />
+  <line x1="100" y1="10" x2="100" y2="190" stroke="#2D3139" stroke-width="1.2" />
+
+  <!-- Rhombus grid structures -->
+  <polygon points="100,24 166,62 166,138 100,176 34,138 34,62" 
+           fill="none" stroke="#2D3139" stroke-width="1" />
+
+  <!-- Horizontal lines -->
+  <line x1="22.2" y1="55" x2="177.8" y2="55" stroke="#2D3139" stroke-width="1" />
+  <line x1="10" y1="100" x2="190" y2="100" stroke="#2D3139" stroke-width="1.2" />
+  <line x1="22.2" y1="145" x2="177.8" y2="145" stroke="#2D3139" stroke-width="1" />
+
+  <!-- Central Red-Orange Triangle (Branding Focal Point) -->
+  <polygon points="100,48 60,138 140,138" 
+           fill="none" stroke="#F15A31" stroke-width="4" stroke-linejoin="round" />
+
+  <!-- Central Network Rays (connecting vertices to the center dot) -->
+  <line x1="100" y1="116" x2="100" y2="48" stroke="#F15A31" stroke-width="2.5" />
+  <line x1="100" y1="116" x2="60" y2="138" stroke="#F15A31" stroke-width="2" />
+  <line x1="100" y1="116" x2="140" y2="138" stroke="#F15A31" stroke-width="2" />
+
+  <!-- Center Active Node Dot (Orange-Red Circle with White Inner Core) -->
+  <circle cx="100" cy="116" r="10" fill="#F15A31" filter="url(#glow)" />
+  <circle cx="100" cy="116" r="4" fill="#FFFFFF" />
+</svg>
