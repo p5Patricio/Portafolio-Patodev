@@ -14,14 +14,13 @@ import {
   Scene,
   Shape,
   SRGBColorSpace,
-  Vector2,
   Vector3,
   WebGLRenderer,
   type Material,
 } from 'three'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
-import { cleanOutline, type Point } from './outline'
+import { CURVE_DIVISIONS } from './outline'
 
 /**
  * Interactive 3D version of the duck logo, built with plain three.js.
@@ -39,7 +38,6 @@ const BEVEL = { bevelEnabled: true, bevelThickness: 5, bevelSize: 3, bevelSegmen
 /** Normals are smoothed across faces meeting at less than this angle. */
 const CREASE_ANGLE = MathUtils.degToRad(50)
 
-const toVector = (p: Point) => new Vector2(p.x, p.y)
 
 /** Pointer tilt limits (radians) and the drag-to-spin feel. */
 const TILT_Y = MathUtils.degToRad(28)
@@ -59,7 +57,7 @@ const INTRO_SECONDS = 1.1
 
 const CAMERA_FOV = 30
 /** Fraction of the canvas width the logo fills at rest (the rest is tilt room). */
-const FILL = 0.74
+const FILL = 0.84
 
 export type LogoScene = {
   /** Pointer position over the stage, normalised to -1..1 on each axis, or null when it leaves. */
@@ -133,10 +131,10 @@ export function createLogoScene(canvas: HTMLCanvasElement, svgMarkup: string, on
       disposables.push(cap, side)
     }
     for (const traced of path.toShapes()) {
-      // The traced outline is full of pixel steps: rebuild it smooth.
-      const { shape: outline, holes } = traced.extractPoints(1)
-      const shape = new Shape(cleanOutline(outline).map(toVector))
-      for (const hole of holes) shape.holes.push(new Path(cleanOutline(hole).map(toVector)))
+      // The outlines are clean geometry: flatten each curve finely and extrude as is.
+      const { shape: outline, holes } = traced.extractPoints(CURVE_DIVISIONS)
+      const shape = new Shape(outline)
+      for (const hole of holes) shape.holes.push(new Path(hole))
       // Smooth shading along the rounded sides; real edges (cap rim) stay crisp.
       const geometry = toCreasedNormals(
         new ExtrudeGeometry(shape, { depth: DEPTH, curveSegments: 1, ...BEVEL }),

@@ -1,17 +1,20 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { ShapeUtils, type Vector2 } from 'three'
+import type { Vector2 } from 'three'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
-import { cleanOutline, type Point } from '../outline'
+import { CURVE_DIVISIONS } from '../outline'
 
 const svg = readFileSync(resolve(__dirname, '../../../../public/LogoDark.svg'), 'utf8')
-const outlines = new SVGLoader()
-  .parse(svg)
-  .paths.flatMap((path) => path.toShapes().map((shape) => shape.extractPoints(1).shape as Vector2[]))
+const paths = new SVGLoader().parse(svg).paths
+const fillOf = (path: (typeof paths)[number]) =>
+  (path.userData as { style?: { fill?: string } } | undefined)?.style?.fill
+const outlines = paths.flatMap((path) =>
+  path.toShapes().map((shape) => shape.extractPoints(CURVE_DIVISIONS).shape as Vector2[])
+)
 
 /** Count direction reversals (zig-zags) along a closed outline: stair-steps and spikes show up as many. */
-function zigZags(points: Point[]): number {
+function zigZags(points: Vector2[]): number {
   let count = 0
   for (let i = 0; i < points.length; i++) {
     const a = points[(i - 1 + points.length) % points.length]
@@ -26,21 +29,15 @@ function zigZags(points: Point[]): number {
 }
 
 describe('3D logo outlines (public/LogoDark.svg)', () => {
-  it('parses every filled shape of the logo', () => {
+  it('draws every shape as a fill, so the extrusion keeps all of them', () => {
+    // The scene skips unfilled paths: a stroke-only shape would vanish in 3D.
+    expect(paths.every((path) => !!fillOf(path) && fillOf(path) !== 'none')).toBe(true)
     expect(outlines.length).toBeGreaterThanOrEqual(18)
   })
 
-  it('keeps each shape’s size while removing the traced stair-steps', () => {
-    for (const raw of outlines) {
-      const clean = cleanOutline(raw)
-      const before = Math.abs(ShapeUtils.area(raw))
-      const after = Math.abs(ShapeUtils.area(clean.map((p) => ({ x: p.x, y: p.y }) as Vector2)))
-      // Same footprint within 3%: the clean-up smooths edges, it does not reshape.
-      expect(Math.abs(after - before) / before).toBeLessThan(0.03)
-      // The traced outlines zig-zag dozens of times (stair-steps, spikes). Clean
-      // ones only change curvature where the artwork really does: the brackets'
-      // inner corner and the wing's S-curve (up to 4 inflections).
-      expect(zigZags(clean)).toBeLessThanOrEqual(Math.min(4, zigZags(raw)))
-    }
+  it('has smooth outlines with no traced stair-steps', () => {
+    // A traced outline zig-zags dozens of times. Clean ones only change
+    // curvature where the artwork does: the wing's S-curve, the brackets' corner.
+    for (const outline of outlines) expect(zigZags(outline)).toBeLessThanOrEqual(4)
   })
 })
