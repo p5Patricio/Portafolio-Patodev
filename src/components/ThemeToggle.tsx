@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react'
+import { useSyncExternalStore, type MouseEvent } from 'react'
 import { AnimatePresence, m } from 'framer-motion'
 import { Moon, Sun } from 'lucide-react'
 import { useLanguage } from '../context/LanguageContext'
@@ -15,6 +15,10 @@ const FOCUS_RING =
 
 const ICON_SWAP_TRANSITION = tween(DURATION.fast, EASE.inOutQuart)
 
+const subscribeNoop = () => () => {}
+const getClientSnapshot = () => true
+const getServerSnapshot = () => false
+
 /**
  * Accessible dark/light theme toggle button.
  *
@@ -25,7 +29,11 @@ const ICON_SWAP_TRANSITION = tween(DURATION.fast, EASE.inOutQuart)
 function ThemeToggle({ className = '' }: Props) {
   const { theme, toggleTheme } = useTheme()
   const { t } = useLanguage()
-  const isLight = theme === 'light'
+  // The prerendered HTML is always the dark variant; render that during
+  // hydration and switch to the stored theme right after, so the icon never
+  // mismatches the server markup.
+  const hydrated = useSyncExternalStore(subscribeNoop, getClientSnapshot, getServerSnapshot)
+  const isLight = hydrated && theme === 'light'
   const label = isLight ? t.theme.switchToDark : t.theme.switchToLight
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {

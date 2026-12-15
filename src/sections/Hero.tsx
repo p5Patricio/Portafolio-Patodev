@@ -88,7 +88,7 @@ function Hero() {
           className="hero-enter hero-enter-scale hero-logo-slot order-first flex justify-center lg:order-none lg:col-span-5 lg:col-start-8 lg:row-start-1"
           style={heroStep(HERO_SEQUENCE.logo)}
         >
-          <HeroLogo label={t.hero.logoAlt} playIntro={welcomeIntro} className="w-[min(86vw,30rem)] lg:w-full lg:max-w-[440px]" />
+          <HeroLogo label={t.hero.logoAlt} playIntro={welcomeIntro} className="w-[min(92vw,32rem)] lg:w-full lg:max-w-[580px]" />
         </div>
 
         <div className="contents lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-10">

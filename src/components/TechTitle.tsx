@@ -167,8 +167,17 @@ function TechTitle({
       } catch {
         // The canvas readiness gate keeps the original title visible on font failures.
       }
-      const animations = source.getAnimations?.({ subtree: true }) ?? []
-      await Promise.all(animations.map(animation => animation.finished.catch(() => undefined)))
+      // A cold load can restart or start the line reveal after the first
+      // check (late fonts, hydration), and a cancelled animation resolves
+      // early. Glyph rects include the reveal transform, so keep waiting until
+      // nothing inside the name is still moving.
+      for (let pass = 0; pass < 5 && !cancelled; pass++) {
+        const animations = (source.getAnimations?.({ subtree: true }) ?? []).filter(
+          animation => animation.playState !== 'finished'
+        )
+        if (animations.length === 0) break
+        await Promise.all(animations.map(animation => animation.finished.catch(() => undefined)))
+      }
       if (cancelled) return
       settled = true
       measure()
@@ -178,11 +187,17 @@ function TechTitle({
     const resizeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
     resizeObserver?.observe(host)
     window.addEventListener('resize', measure, { passive: true })
+    // Re-measure after any reveal that ends later, and once the webfont swap
+    // lands (it moves glyphs without resizing the host box).
+    source.addEventListener('animationend', measure)
+    document.fonts?.addEventListener?.('loadingdone', measure)
 
     return () => {
       cancelled = true
       resizeObserver?.disconnect()
       window.removeEventListener('resize', measure)
+      source.removeEventListener('animationend', measure)
+      document.fonts?.removeEventListener?.('loadingdone', measure)
     }
   }, [children, enabled, text])
 

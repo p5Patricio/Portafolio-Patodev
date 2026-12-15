@@ -5,6 +5,13 @@ import PulseHeart from '../PulseHeart'
 import { DURATION } from '../../lib/motion'
 
 describe('PulseHeart', () => {
+  it('stays fully visible once liked and locked (no dimmed disabled state)', () => {
+    render(<PulseHeart label="Gracias" count={1} liked disabled />)
+    const button = screen.getByRole('button', { name: 'Gracias, 1' })
+    expect(button).toBeDisabled()
+    expect(button.className).not.toMatch(/disabled:opacity/)
+  })
+
   it('takes its timing and easing from the shared motion tokens', () => {
     render(<PulseHeart label="Like" count={3} />)
     const button = screen.getByRole('button', { name: 'Like, 3' })

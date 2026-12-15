@@ -28,15 +28,37 @@ function SymmetricalCode() {
         </div>
 
         <Reveal className="self-center lg:self-auto">
-          <img
-            src="/symmetrical-code-logo.webp"
-            alt={s.logoAlt}
-            width={900}
-            height={761}
-            loading="lazy"
-            decoding="async"
-            className="w-[11.25rem] shrink-0 md:w-[15rem] lg:w-[17.5rem]"
-          />
+          {/* Live wordmark instead of a flat image: the name follows the theme
+              ink, so it reads on both the dark and the light background. */}
+          <div
+            role="img"
+            aria-label={s.logoAlt}
+            data-studio-logo=""
+            className="flex w-[11.25rem] shrink-0 flex-col items-center md:w-[15rem] lg:w-[17.5rem]"
+          >
+            <img
+              src="/symmetrical-code-mark.webp"
+              alt=""
+              width={308}
+              height={385}
+              loading="lazy"
+              decoding="async"
+              className="w-[58%]"
+            />
+            <span
+              aria-hidden="true"
+              className="mt-[6%] font-stretch-wide text-[1.9rem] font-extrabold leading-none tracking-[-0.02em] text-paper md:text-[2.5rem] lg:text-[2.95rem]"
+            >
+              Symmetrical
+            </span>
+            <span aria-hidden="true" className="mt-[5%] flex w-full items-center gap-3 text-sky">
+              <span className="h-[3px] flex-1 rounded-full bg-current" />
+              <span className="font-stretch-wide text-[1.05rem] font-extrabold leading-none tracking-[0.42em] [margin-right:-0.42em] md:text-[1.35rem] lg:text-[1.55rem]">
+                CODE
+              </span>
+              <span className="h-[3px] flex-1 rounded-full bg-current" />
+            </span>
+          </div>
         </Reveal>
       </div>
 
