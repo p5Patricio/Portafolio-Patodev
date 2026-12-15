@@ -177,6 +177,30 @@ describe('TechTitle', () => {
     expect(heading.style.overflow).toBe('visible')
   })
 
+  it('re-measures the glyphs when a late line reveal ends, so the canvas never keeps a mid-animation offset', async () => {
+    mockMotionPreference(false)
+    let glyphTop = 60 // still sliding in: one line lower than at rest
+    vi.spyOn(document, 'createRange').mockImplementation(
+      () =>
+        ({
+          setStart: vi.fn(),
+          setEnd: vi.fn(),
+          getClientRects: () => [{ left: 0, top: glyphTop, width: 10, height: 20 }],
+        }) as unknown as Range
+    )
+    const { container } = renderWithProviders(<TechTitle as="h2">algo</TechTitle>)
+    const canvas = await screen.findByTestId('tech-text-canvas')
+    const midAnimationTop = Number(canvas.getAttribute('data-first-line-top'))
+
+    glyphTop = 0
+    const source = container.querySelector('.tech-title-source') as HTMLElement
+    source.dispatchEvent(new Event('animationend', { bubbles: true }))
+
+    await waitFor(() =>
+      expect(Number(screen.getByTestId('tech-text-canvas').getAttribute('data-first-line-top'))).toBe(midAnimationTop - 60)
+    )
+  })
+
   it('passes dark paper colours to TechText when switching to the light theme', async () => {
     mockMotionPreference(false)
     mockRangeMeasurement()

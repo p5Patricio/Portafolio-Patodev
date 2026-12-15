@@ -45,10 +45,14 @@ const prefersReducedMotion = () =>
 function LikeButton() {
   const { t } = useLanguage()
   const [count, setCount] = useState<number | null>(null)
-  const [liked, setLiked] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return localStorage.getItem(STORAGE_KEY) === '1'
-  })
+  // `false` on the server and the first client render: the prerendered HTML
+  // has no stored like, and a different label text would break hydration.
+  const [liked, setLiked] = useState(false)
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync the stored like after hydration
+    if (localStorage.getItem(STORAGE_KEY) === '1') setLiked(true)
+  }, [])
 
   // `false` on the server and the first client render so hydration matches.
   const [entered, setEntered] = useState(false)
