@@ -17,7 +17,7 @@ describe('Contacto', () => {
   it('renders the "05 / Contacto" mono label', () => {
     renderWithProviders(<Contacto />)
     expect(screen.getByText('05')).toBeInTheDocument()
-    expect(screen.getByText(/contacto/i)).toBeInTheDocument()
+    expect(screen.getByText(/^\/ contacto$/i)).toBeInTheDocument()
   })
 
   it('has a submit button', () => {
@@ -37,8 +37,8 @@ describe('Contacto', () => {
 
   it('renders the email as a mailto link and the location', () => {
     renderWithProviders(<Contacto />)
-    const emailLink = screen.getByRole('link', { name: 'patricio16garcia@gmail.com' })
-    expect(emailLink).toHaveAttribute('href', 'mailto:patricio16garcia@gmail.com')
+    const emailLink = screen.getByRole('link', { name: 'contacto@patodev.com' })
+    expect(emailLink).toHaveAttribute('href', 'mailto:contacto@patodev.com')
     expect(screen.getByText(/guanajuato/i)).toBeInTheDocument()
   })
 
@@ -53,7 +53,7 @@ describe('Contacto', () => {
     renderWithProviders(<Contacto />)
     await user.click(screen.getByRole('button', { name: /copiar/i }))
 
-    expect(writeText).toHaveBeenCalledWith('patricio16garcia@gmail.com')
+    expect(writeText).toHaveBeenCalledWith('contacto@patodev.com')
     expect(await screen.findByText(/copiado/i)).toBeInTheDocument()
   })
 
