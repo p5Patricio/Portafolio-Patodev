@@ -17,6 +17,17 @@ describe('Footer', () => {
     ])
   })
 
+  it('shows the rank badges in full colour and only brightens them on hover, without moving them', () => {
+    render(<Footer backToTopLabel="Volver arriba" backToTopHref="#inicio" />)
+    const items = screen.getAllByRole('listitem')
+    items.forEach((li) => {
+      expect(li.className).not.toMatch(/opacity/)
+      const icon = li.querySelector('img') as HTMLImageElement
+      expect(icon.className).toMatch(/group-hover:brightness-125/)
+      expect(icon.className).not.toMatch(/scale|translate/)
+    })
+  })
+
   it('keeps the copyright and the back-to-top link', () => {
     render(<Footer backToTopLabel="Volver arriba" backToTopHref="#inicio" />)
     expect(screen.getByText(/© \d{4} Patricio García/)).toBeInTheDocument()

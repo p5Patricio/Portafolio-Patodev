@@ -46,6 +46,9 @@ describe('SymmetricalCode', () => {
   it('renders the studio logo with a descriptive alt text', () => {
     renderWithProviders(<SymmetricalCode />)
     const logo = screen.getByRole('img', { name: /logo de symmetrical code/i })
-    expect(logo).toHaveAttribute('src', '/symmetrical-code-logo.webp')
+    // 3D mark as an image, the name as live text so it follows the theme ink.
+    expect(logo.querySelector('img')).toHaveAttribute('src', '/symmetrical-code-mark.webp')
+    expect(logo).toHaveTextContent('SymmetricalCODE')
+    expect(logo.querySelector('.text-paper')).toHaveTextContent('Symmetrical')
   })
 })
