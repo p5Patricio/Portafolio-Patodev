@@ -139,4 +139,4 @@ La app está preparada para Vercel:
 
 - GitHub: [p5Patricio](https://github.com/p5Patricio)
 - LinkedIn: [patricioagpv](https://www.linkedin.com/in/patricioagpv/)
-- Email: [patricio16garcia@gmail.com](mailto:patricio16garcia@gmail.com)
+- Email: [contacto@patodev.com](mailto:contacto@patodev.com)

@@ -269,7 +269,7 @@ export const translations: Record<Lang, Dict> = {
       backToTop: 'Volver arriba',
       circularText: 'PATO DEV*INGENIERO DE SOFTWARE*',
       info: {
-        email:    { label: 'EMAIL',     value: 'patricio16garcia@gmail.com',     href: 'mailto:patricio16garcia@gmail.com' },
+        email:    { label: 'EMAIL',     value: 'contacto@patodev.com',     href: 'mailto:contacto@patodev.com' },
         location: { label: 'UBICACIÓN', value: 'Guanajuato, México' },
         linkedin: { label: 'LINKEDIN',  value: 'linkedin.com/in/patricioagpv',   href: 'https://www.linkedin.com/in/patricioagpv/' },
         github:   { label: 'GITHUB',    value: 'github.com/p5Patricio',          href: 'https://github.com/p5Patricio' },
@@ -433,7 +433,7 @@ export const translations: Record<Lang, Dict> = {
       backToTop: 'Back to top',
       circularText: 'PATO DEV*SOFTWARE ENGINEER*',
       info: {
-        email:    { label: 'EMAIL',    value: 'patricio16garcia@gmail.com',     href: 'mailto:patricio16garcia@gmail.com' },
+        email:    { label: 'EMAIL',    value: 'contacto@patodev.com',     href: 'mailto:contacto@patodev.com' },
         location: { label: 'LOCATION', value: 'Guanajuato, Mexico' },
         linkedin: { label: 'LINKEDIN', value: 'linkedin.com/in/patricioagpv',   href: 'https://www.linkedin.com/in/patricioagpv/' },
         github:   { label: 'GITHUB',   value: 'github.com/p5Patricio',          href: 'https://github.com/p5Patricio' },
